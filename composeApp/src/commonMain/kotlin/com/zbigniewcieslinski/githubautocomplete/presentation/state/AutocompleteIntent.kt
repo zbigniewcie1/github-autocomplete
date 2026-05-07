@@ -7,4 +7,6 @@ sealed class AutocompleteIntent {
     data object QueryCleared : AutocompleteIntent()
     data object RetryRequested : AutocompleteIntent()
     data class ResultClicked(val result: SearchResult) : AutocompleteIntent()
+    data object SearchOpened : AutocompleteIntent()
+    data object SearchClosed : AutocompleteIntent()
 }

@@ -44,14 +44,13 @@ import com.zbigniewcieslinski.githubautocomplete.presentation.state.UserDetailIn
 import com.zbigniewcieslinski.githubautocomplete.presentation.viewmodel.UserDetailViewModel
 import com.zbigniewcieslinski.githubautocomplete.resources.Res
 import com.zbigniewcieslinski.githubautocomplete.resources.detail_open_on_github
-import com.zbigniewcieslinski.githubautocomplete.resources.detail_user_email
 import com.zbigniewcieslinski.githubautocomplete.resources.detail_user_followers
 import com.zbigniewcieslinski.githubautocomplete.resources.detail_user_following
 import com.zbigniewcieslinski.githubautocomplete.resources.detail_user_hireable
 import com.zbigniewcieslinski.githubautocomplete.resources.detail_user_joined
 import com.zbigniewcieslinski.githubautocomplete.resources.detail_user_repos
 import com.zbigniewcieslinski.githubautocomplete.resources.result_type_user
-import com.zbigniewcieslinski.githubautocomplete.ui.component.detail.DetailScaffold
+import com.zbigniewcieslinski.githubautocomplete.ui.component.detail.ProfileScaffold
 import com.zbigniewcieslinski.githubautocomplete.ui.component.detail.MetaRow
 import com.zbigniewcieslinski.githubautocomplete.ui.component.detail.StatTile
 import com.zbigniewcieslinski.githubautocomplete.ui.component.state.ErrorState
@@ -78,7 +77,7 @@ fun UserDetailScreen(
         }
     }
 
-    DetailScaffold(onBack = onBack) { padding ->
+    ProfileScaffold(onBack = onBack) { padding ->
         Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
             when {
                 state.showLoading -> CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)

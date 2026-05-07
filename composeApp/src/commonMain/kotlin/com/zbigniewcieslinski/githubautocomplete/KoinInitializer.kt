@@ -5,8 +5,8 @@ import org.koin.core.KoinApplication
 import org.koin.core.context.startKoin
 import org.koin.dsl.KoinAppDeclaration
 
-fun initKoin(additionalConfiguration: KoinAppDeclaration? = null): KoinApplication =
+fun initKoin(koinConfig: KoinAppDeclaration? = null): KoinApplication =
     startKoin {
-        additionalConfiguration?.invoke(this)
+        koinConfig?.invoke(this)
         modules(appModule)
     }

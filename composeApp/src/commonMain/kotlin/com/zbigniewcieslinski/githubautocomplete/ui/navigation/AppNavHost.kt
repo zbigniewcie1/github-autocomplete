@@ -1,5 +1,11 @@
 package com.zbigniewcieslinski.githubautocomplete.ui.navigation
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -11,14 +17,30 @@ import com.zbigniewcieslinski.githubautocomplete.ui.screen.UserDetailScreen
 
 @Composable
 fun AppNavHost(navController: NavHostController) {
-    NavHost(navController = navController, startDestination = Route.Home) {
-        composable<Route.Home> { HomeScreen(navController) }
+    NavHost(
+        navController = navController,
+        startDestination = Route.Home,
+        enterTransition = { slideInHorizontally(initialOffsetX = { it }) },
+        exitTransition = { ExitTransition.None },
+        popEnterTransition = { EnterTransition.None },
+        popExitTransition = { ExitTransition.None },
+    ) {
+        composable<Route.Home> {
+            HomeScreen(navController)
+        }
+
         composable<Route.UserDetail> { entry ->
             val route: Route.UserDetail = entry.toRoute()
-            UserDetailScreen(login = route.login, onBack = { navController.popBackStack() })
+
+            UserDetailScreen(
+                login = route.login,
+                onBack = { navController.popBackStack() }
+            )
         }
+
         composable<Route.RepositoryDetail> { entry ->
             val route: Route.RepositoryDetail = entry.toRoute()
+
             RepositoryDetailScreen(
                 owner = route.owner,
                 name = route.name,

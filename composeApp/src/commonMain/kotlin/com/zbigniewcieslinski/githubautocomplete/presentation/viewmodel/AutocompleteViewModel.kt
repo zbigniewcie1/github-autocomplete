@@ -40,11 +40,25 @@ class AutocompleteViewModel(
     fun onIntent(intent: AutocompleteIntent) {
         when (intent) {
             is AutocompleteIntent.QueryChanged -> onQueryChanged(intent.query)
-            AutocompleteIntent.QueryCleared -> onQueryChanged("")
-            AutocompleteIntent.RetryRequested -> onRetry()
+            is AutocompleteIntent.QueryCleared -> onQueryChanged("")
+            is AutocompleteIntent.RetryRequested -> onRetry()
+            is AutocompleteIntent.SearchOpened -> _state.update { it.copy(isSearchActive = true) }
+            is AutocompleteIntent.SearchClosed -> closeSearch()
             is AutocompleteIntent.ResultClicked -> viewModelScope.launch {
+                closeSearch()
                 _effects.send(AutocompleteEffect.OpenResult(intent.result))
             }
+        }
+    }
+
+    private fun closeSearch() {
+        _state.update {
+            it.copy(
+                isSearchActive = false,
+                query = "",
+                results = emptyList(),
+                error = null,
+            )
         }
     }
 

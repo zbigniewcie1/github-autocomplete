@@ -54,7 +54,7 @@ import com.zbigniewcieslinski.githubautocomplete.resources.detail_repo_watchers
 import com.zbigniewcieslinski.githubautocomplete.resources.result_archived
 import com.zbigniewcieslinski.githubautocomplete.resources.result_fork
 import com.zbigniewcieslinski.githubautocomplete.resources.result_type_repository
-import com.zbigniewcieslinski.githubautocomplete.ui.component.detail.DetailScaffold
+import com.zbigniewcieslinski.githubautocomplete.ui.component.detail.ProfileScaffold
 import com.zbigniewcieslinski.githubautocomplete.ui.component.detail.MetaRow
 import com.zbigniewcieslinski.githubautocomplete.ui.component.detail.StatTile
 import com.zbigniewcieslinski.githubautocomplete.ui.component.detail.TopicChip
@@ -84,7 +84,7 @@ fun RepositoryDetailScreen(
         }
     }
 
-    DetailScaffold(onBack = onBack) { padding ->
+    ProfileScaffold(onBack = onBack) { padding ->
         Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
             when {
                 state.showLoading -> CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)

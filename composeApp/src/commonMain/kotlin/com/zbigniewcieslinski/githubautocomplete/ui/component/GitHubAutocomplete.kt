@@ -14,9 +14,6 @@ import androidx.compose.material3.rememberStandardBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
@@ -30,9 +27,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchResult
 import com.zbigniewcieslinski.githubautocomplete.presentation.state.AutocompleteEffect
-import com.zbigniewcieslinski.githubautocomplete.presentation.state.AutocompleteIntent
 import com.zbigniewcieslinski.githubautocomplete.presentation.state.AutocompleteState
 import com.zbigniewcieslinski.githubautocomplete.presentation.viewmodel.AutocompleteViewModel
+import com.zbigniewcieslinski.githubautocomplete.presentation.state.AutocompleteIntent.*
 import com.zbigniewcieslinski.githubautocomplete.ui.component.state.EmptyState
 import com.zbigniewcieslinski.githubautocomplete.ui.component.state.ErrorState
 import com.zbigniewcieslinski.githubautocomplete.ui.component.state.SearchPanel
@@ -48,7 +45,6 @@ fun GitHubAutocomplete(
     viewModel: AutocompleteViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var isSearchActive by remember { mutableStateOf(false) }
     val keyboardController = LocalSoftwareKeyboardController.current
 
     val sheetState = rememberStandardBottomSheetState(
@@ -57,36 +53,27 @@ fun GitHubAutocomplete(
     )
     val scaffoldState = rememberBottomSheetScaffoldState(bottomSheetState = sheetState)
 
-    ControlSheetState(isSearchActive, scaffoldState, keyboardController)
+    SheetExpansionHandler(state.isSearchActive, scaffoldState, keyboardController)
 
-    BackHandler(enabled = isSearchActive) {
-        isSearchActive = false
+    BackHandler(enabled = state.isSearchActive) {
+        viewModel.onIntent(SearchClosed)
     }
 
-    val lifecycleOwner = LocalLifecycleOwner.current
-    LaunchedEffect(viewModel, lifecycleOwner) {
-        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            viewModel.effects.collect { effect ->
-                when (effect) {
-                    is AutocompleteEffect.OpenResult -> {
-                        isSearchActive = false
-                        onResultClick(effect.result)
-                    }
-                }
-            }
-        }
-    }
+    EventHandler(
+        viewModel = viewModel,
+        onOpenResult = onResultClick,
+    )
 
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            if (isSearchActive) {
+            if (state.isSearchActive) {
                 ActiveSearchTopBar(
                     query = state.query,
-                    onQueryChange = { viewModel.onIntent(AutocompleteIntent.QueryChanged(it)) },
-                    onBack = { isSearchActive = false },
-                    onClear = { viewModel.onIntent(AutocompleteIntent.QueryCleared) },
+                    onBack = { viewModel.onIntent(SearchClosed) },
+                    onQueryChange = { viewModel.onIntent(QueryChanged(it)) },
+                    onClear = { viewModel.onIntent(QueryCleared) },
                 )
             }
         },
@@ -105,17 +92,15 @@ fun GitHubAutocomplete(
             sheetContent = {
                 SearchSheetContent(
                     state = state,
-                    onRetry = { viewModel.onIntent(AutocompleteIntent.RetryRequested) },
-                    onItemClick = { result ->
-                        viewModel.onIntent(AutocompleteIntent.ResultClicked(result))
-                    },
+                    onRetry = { viewModel.onIntent(RetryRequested) },
+                    onItemClick = { result -> viewModel.onIntent(ResultClicked(result)) },
                 )
             },
         ) {
             SearchPanel(
                 modifier = Modifier.fillMaxSize(),
-                onSearchActive = { isSearchActive = true },
-                isSearchActive = isSearchActive
+                onSearchActive = { viewModel.onIntent(SearchOpened) },
+                isSearchActive = state.isSearchActive,
             )
         }
     }
@@ -144,7 +129,7 @@ private fun SearchSheetContent(
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
-private fun ControlSheetState(
+private fun SheetExpansionHandler(
     isSearchActive: Boolean,
     scaffoldState: BottomSheetScaffoldState,
     keyboardController: SoftwareKeyboardController?
@@ -155,6 +140,23 @@ private fun ControlSheetState(
         } else {
             keyboardController?.hide()
             scaffoldState.bottomSheetState.hide()
+        }
+    }
+}
+
+@Composable
+private fun EventHandler(
+    viewModel: AutocompleteViewModel,
+    onOpenResult: (SearchResult) -> Unit,
+) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(viewModel, lifecycleOwner) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            viewModel.effects.collect { effect ->
+                when (effect) {
+                    is AutocompleteEffect.OpenResult -> onOpenResult(effect.result)
+                }
+            }
         }
     }
 }

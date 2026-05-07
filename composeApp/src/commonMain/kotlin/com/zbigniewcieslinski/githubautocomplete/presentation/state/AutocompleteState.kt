@@ -9,6 +9,7 @@ data class AutocompleteState(
     val isLoading: Boolean = false,
     val results: List<SearchResult> = emptyList(),
     val error: AutocompleteError? = null,
+    val isSearchActive: Boolean = false,
 ) {
     val hasMinChars: Boolean get() = query.length >= SearchGitHubUseCase.MIN_QUERY_LENGTH
     val showInitialHint: Boolean get() = !hasMinChars && results.isEmpty()
