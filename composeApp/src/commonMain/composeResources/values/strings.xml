@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hint_subtitle">[Search 100M+ developers and repositories]</string>
+    <string name="hint_headline_first">THREE LETTERS.</string>
+    <string name="hint_headline_second">A MILLION MAKERS.</string>
+</resources>
