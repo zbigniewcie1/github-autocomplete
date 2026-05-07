@@ -6,8 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
 import androidx.navigation.NavController
 import com.zbigniewcieslinski.githubautocomplete.ui.component.AppScaffold
 import com.zbigniewcieslinski.githubautocomplete.ui.component.GitHubAutocomplete
@@ -16,7 +14,6 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun AlternateScreen(navController: NavController) {
-    val clipboard = LocalClipboardManager.current
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
@@ -28,8 +25,7 @@ fun AlternateScreen(navController: NavController) {
         GitHubAutocomplete(
             modifier = Modifier.padding(padding),
             onResultClick = { htmlUrl ->
-                clipboard.setText(AnnotatedString(htmlUrl))
-                scope.launch { snackbarHostState.showSnackbar("Copied: $htmlUrl") }
+                scope.launch { snackbarHostState.showSnackbar("Selected: $htmlUrl") }
             },
         )
     }
