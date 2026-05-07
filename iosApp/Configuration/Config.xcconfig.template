@@ -1,0 +1,13 @@
+// Copy this file to Config.xcconfig and fill in DEVELOPMENT_TEAM with your
+// Apple Developer Team ID. Config.xcconfig is gitignored so signing identities
+// stay out of source control.
+
+APP_NAME = GitHub Autocomplete
+BUNDLE_ID = com.zbigniewcieslinski.githubautocomplete
+MARKETING_VERSION = 1.0.0
+CURRENT_PROJECT_VERSION = 1
+
+// Your Apple Developer Team ID (10-char alphanumeric). Leave empty for
+// simulator-only builds; required for device builds.
+DEVELOPMENT_TEAM =
+CODE_SIGN_STYLE = Automatic

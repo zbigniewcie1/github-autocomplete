@@ -4,7 +4,7 @@ import ComposeApp
 @main
 struct iOSApp: App {
     init() {
-        KoinInitializerKt.doInitKoin(additionalConfiguration: nil)
+        KoinInitializerKt.doInitKoin(koinConfig: nil)
     }
     var body: some Scene {
         WindowGroup { ContentView() }
