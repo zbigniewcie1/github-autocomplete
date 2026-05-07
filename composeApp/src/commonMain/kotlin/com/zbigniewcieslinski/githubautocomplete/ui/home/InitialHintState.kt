@@ -1,4 +1,4 @@
-package com.zbigniewcieslinski.githubautocomplete.ui.component.state
+package com.zbigniewcieslinski.githubautocomplete.ui.home
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -25,7 +25,7 @@ import com.zbigniewcieslinski.githubautocomplete.resources.hint_headline_first
 import com.zbigniewcieslinski.githubautocomplete.resources.hint_headline_second
 import com.zbigniewcieslinski.githubautocomplete.resources.hint_subtitle
 import com.zbigniewcieslinski.githubautocomplete.resources.pointer
-import com.zbigniewcieslinski.githubautocomplete.ui.component.SearchBarPlaceholder
+import com.zbigniewcieslinski.githubautocomplete.ui.home.SearchBarPlaceholder
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 

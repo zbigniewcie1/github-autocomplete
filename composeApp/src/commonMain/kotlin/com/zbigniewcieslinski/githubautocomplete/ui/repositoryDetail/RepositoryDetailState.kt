@@ -1,4 +1,4 @@
-package com.zbigniewcieslinski.githubautocomplete.presentation.state
+package com.zbigniewcieslinski.githubautocomplete.ui.repositoryDetail
 
 import com.zbigniewcieslinski.githubautocomplete.domain.model.AutocompleteError
 import com.zbigniewcieslinski.githubautocomplete.domain.model.RepositoryDetails

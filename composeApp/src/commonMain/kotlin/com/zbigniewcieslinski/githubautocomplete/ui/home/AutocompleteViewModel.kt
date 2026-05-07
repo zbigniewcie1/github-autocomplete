@@ -1,12 +1,12 @@
-package com.zbigniewcieslinski.githubautocomplete.presentation.viewmodel
+package com.zbigniewcieslinski.githubautocomplete.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zbigniewcieslinski.githubautocomplete.domain.model.AutocompleteError
 import com.zbigniewcieslinski.githubautocomplete.domain.useCase.SearchGitHubUseCase
-import com.zbigniewcieslinski.githubautocomplete.presentation.state.AutocompleteEffect
-import com.zbigniewcieslinski.githubautocomplete.presentation.state.AutocompleteIntent
-import com.zbigniewcieslinski.githubautocomplete.presentation.state.AutocompleteState
+import com.zbigniewcieslinski.githubautocomplete.ui.home.AutocompleteEffect
+import com.zbigniewcieslinski.githubautocomplete.ui.home.AutocompleteIntent
+import com.zbigniewcieslinski.githubautocomplete.ui.home.AutocompleteState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.Channel

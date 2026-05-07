@@ -1,12 +1,12 @@
-package com.zbigniewcieslinski.githubautocomplete.presentation.viewmodel
+package com.zbigniewcieslinski.githubautocomplete.ui.repositoryDetail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zbigniewcieslinski.githubautocomplete.domain.model.AutocompleteError
 import com.zbigniewcieslinski.githubautocomplete.domain.useCase.GetRepositoryDetailsUseCase
-import com.zbigniewcieslinski.githubautocomplete.presentation.state.RepositoryDetailEffect
-import com.zbigniewcieslinski.githubautocomplete.presentation.state.RepositoryDetailIntent
-import com.zbigniewcieslinski.githubautocomplete.presentation.state.RepositoryDetailState
+import com.zbigniewcieslinski.githubautocomplete.ui.repositoryDetail.RepositoryDetailEffect
+import com.zbigniewcieslinski.githubautocomplete.ui.repositoryDetail.RepositoryDetailIntent
+import com.zbigniewcieslinski.githubautocomplete.ui.repositoryDetail.RepositoryDetailState
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow

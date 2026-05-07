@@ -1,4 +1,4 @@
-package com.zbigniewcieslinski.githubautocomplete.ui.component
+package com.zbigniewcieslinski.githubautocomplete.ui.home
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn

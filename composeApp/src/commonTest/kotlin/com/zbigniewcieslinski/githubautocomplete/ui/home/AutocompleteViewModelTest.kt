@@ -1,10 +1,10 @@
-package com.zbigniewcieslinski.githubautocomplete.presentation.viewmodel
+package com.zbigniewcieslinski.githubautocomplete.ui.home
 
 import app.cash.turbine.test
 import com.zbigniewcieslinski.githubautocomplete.domain.model.AutocompleteError
 import com.zbigniewcieslinski.githubautocomplete.domain.useCase.SearchGitHubUseCase
-import com.zbigniewcieslinski.githubautocomplete.presentation.state.AutocompleteEffect
-import com.zbigniewcieslinski.githubautocomplete.presentation.state.AutocompleteIntent
+import com.zbigniewcieslinski.githubautocomplete.ui.home.AutocompleteEffect
+import com.zbigniewcieslinski.githubautocomplete.ui.home.AutocompleteIntent
 import com.zbigniewcieslinski.githubautocomplete.testing.FakeGitHubSearchRepository
 import com.zbigniewcieslinski.githubautocomplete.testing.repositoryFixture
 import com.zbigniewcieslinski.githubautocomplete.testing.userFixture

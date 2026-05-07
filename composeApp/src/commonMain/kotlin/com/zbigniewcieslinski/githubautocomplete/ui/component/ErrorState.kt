@@ -1,4 +1,4 @@
-package com.zbigniewcieslinski.githubautocomplete.ui.component.state
+package com.zbigniewcieslinski.githubautocomplete.ui.component
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box

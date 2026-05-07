@@ -1,4 +1,4 @@
-package com.zbigniewcieslinski.githubautocomplete.presentation.state
+package com.zbigniewcieslinski.githubautocomplete.ui.home
 
 import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchResult
 

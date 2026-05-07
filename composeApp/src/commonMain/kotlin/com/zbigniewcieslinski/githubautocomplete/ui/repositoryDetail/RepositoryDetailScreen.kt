@@ -1,4 +1,4 @@
-package com.zbigniewcieslinski.githubautocomplete.ui.screen
+package com.zbigniewcieslinski.githubautocomplete.ui.repositoryDetail
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -37,9 +37,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.zbigniewcieslinski.githubautocomplete.domain.model.RepositoryDetails
-import com.zbigniewcieslinski.githubautocomplete.presentation.state.RepositoryDetailEffect
-import com.zbigniewcieslinski.githubautocomplete.presentation.state.RepositoryDetailIntent
-import com.zbigniewcieslinski.githubautocomplete.presentation.viewmodel.RepositoryDetailViewModel
+import com.zbigniewcieslinski.githubautocomplete.ui.repositoryDetail.RepositoryDetailEffect
+import com.zbigniewcieslinski.githubautocomplete.ui.repositoryDetail.RepositoryDetailIntent
+import com.zbigniewcieslinski.githubautocomplete.ui.repositoryDetail.RepositoryDetailViewModel
 import com.zbigniewcieslinski.githubautocomplete.resources.Res
 import com.zbigniewcieslinski.githubautocomplete.resources.detail_open_homepage
 import com.zbigniewcieslinski.githubautocomplete.resources.detail_open_on_github
@@ -58,7 +58,7 @@ import com.zbigniewcieslinski.githubautocomplete.ui.component.detail.ProfileScaf
 import com.zbigniewcieslinski.githubautocomplete.ui.component.detail.MetaRow
 import com.zbigniewcieslinski.githubautocomplete.ui.component.detail.StatTile
 import com.zbigniewcieslinski.githubautocomplete.ui.component.detail.TopicChip
-import com.zbigniewcieslinski.githubautocomplete.ui.component.state.ErrorState
+import com.zbigniewcieslinski.githubautocomplete.ui.component.ErrorState
 import com.zbigniewcieslinski.githubautocomplete.ui.util.relativeTime
 import com.zbigniewcieslinski.githubautocomplete.ui.util.yearOf
 import org.jetbrains.compose.resources.stringResource

@@ -1,4 +1,4 @@
-package com.zbigniewcieslinski.githubautocomplete.ui.component
+package com.zbigniewcieslinski.githubautocomplete.ui.home
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,15 +26,14 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchResult
-import com.zbigniewcieslinski.githubautocomplete.presentation.state.AutocompleteEffect
-import com.zbigniewcieslinski.githubautocomplete.presentation.state.AutocompleteState
-import com.zbigniewcieslinski.githubautocomplete.presentation.viewmodel.AutocompleteViewModel
-import com.zbigniewcieslinski.githubautocomplete.presentation.state.AutocompleteIntent.*
-import com.zbigniewcieslinski.githubautocomplete.ui.component.state.EmptyState
-import com.zbigniewcieslinski.githubautocomplete.ui.component.state.ErrorState
-import com.zbigniewcieslinski.githubautocomplete.ui.component.state.SearchPanel
-import com.zbigniewcieslinski.githubautocomplete.ui.component.state.LoadingState
-import com.zbigniewcieslinski.githubautocomplete.ui.component.state.InitialState
+import com.zbigniewcieslinski.githubautocomplete.ui.home.AutocompleteEffect
+import com.zbigniewcieslinski.githubautocomplete.ui.home.AutocompleteState
+import com.zbigniewcieslinski.githubautocomplete.ui.home.AutocompleteViewModel
+import com.zbigniewcieslinski.githubautocomplete.ui.home.AutocompleteIntent.*
+import com.zbigniewcieslinski.githubautocomplete.ui.home.EmptyState
+import com.zbigniewcieslinski.githubautocomplete.ui.component.ErrorState
+import com.zbigniewcieslinski.githubautocomplete.ui.component.LoadingState
+import com.zbigniewcieslinski.githubautocomplete.ui.home.InitialState
 import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)

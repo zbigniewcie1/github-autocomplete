@@ -1,4 +1,4 @@
-package com.zbigniewcieslinski.githubautocomplete.ui.screen
+package com.zbigniewcieslinski.githubautocomplete.ui.userDetail
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -39,9 +39,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.zbigniewcieslinski.githubautocomplete.domain.model.UserDetails
-import com.zbigniewcieslinski.githubautocomplete.presentation.state.UserDetailEffect
-import com.zbigniewcieslinski.githubautocomplete.presentation.state.UserDetailIntent
-import com.zbigniewcieslinski.githubautocomplete.presentation.viewmodel.UserDetailViewModel
+import com.zbigniewcieslinski.githubautocomplete.ui.userDetail.UserDetailEffect
+import com.zbigniewcieslinski.githubautocomplete.ui.userDetail.UserDetailIntent
+import com.zbigniewcieslinski.githubautocomplete.ui.userDetail.UserDetailViewModel
 import com.zbigniewcieslinski.githubautocomplete.resources.Res
 import com.zbigniewcieslinski.githubautocomplete.resources.detail_open_on_github
 import com.zbigniewcieslinski.githubautocomplete.resources.detail_user_followers
@@ -53,7 +53,7 @@ import com.zbigniewcieslinski.githubautocomplete.resources.result_type_user
 import com.zbigniewcieslinski.githubautocomplete.ui.component.detail.ProfileScaffold
 import com.zbigniewcieslinski.githubautocomplete.ui.component.detail.MetaRow
 import com.zbigniewcieslinski.githubautocomplete.ui.component.detail.StatTile
-import com.zbigniewcieslinski.githubautocomplete.ui.component.state.ErrorState
+import com.zbigniewcieslinski.githubautocomplete.ui.component.ErrorState
 import com.zbigniewcieslinski.githubautocomplete.ui.util.yearOf
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel

@@ -11,9 +11,9 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
-import com.zbigniewcieslinski.githubautocomplete.ui.screen.HomeScreen
-import com.zbigniewcieslinski.githubautocomplete.ui.screen.RepositoryDetailScreen
-import com.zbigniewcieslinski.githubautocomplete.ui.screen.UserDetailScreen
+import com.zbigniewcieslinski.githubautocomplete.ui.home.HomeScreen
+import com.zbigniewcieslinski.githubautocomplete.ui.repositoryDetail.RepositoryDetailScreen
+import com.zbigniewcieslinski.githubautocomplete.ui.userDetail.UserDetailScreen
 
 @Composable
 fun AppNavHost(navController: NavHostController) {
