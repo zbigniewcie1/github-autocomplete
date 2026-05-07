@@ -1,0 +1,13 @@
+.gradle/
+build/
+.idea/
+*.iml
+local.properties
+.DS_Store
+xcuserdata/
+*.xcworkspace
+/iosApp/Pods/
+/iosApp/Configuration/Config.xcconfig
+captures/
+.kotlin/
+*.hprof

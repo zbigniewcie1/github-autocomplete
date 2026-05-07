@@ -1,0 +1,45 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    name: Build & Test
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 22
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '22'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: Cross-target compile (Android + iOS arm64)
+        run: ./gradlew :composeApp:compileDebugKotlinAndroid :composeApp:compileKotlinIosArm64 --stacktrace
+
+      - name: Unit tests
+        run: ./gradlew :composeApp:testDebugUnitTest --stacktrace
+
+      - name: Detekt
+        run: ./gradlew :composeApp:detekt
+
+      - name: Spotless check
+        run: ./gradlew :composeApp:spotlessCheck
+
+      - name: Upload test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: composeApp/build/reports/tests/
+          if-no-files-found: ignore

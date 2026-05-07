@@ -1,0 +1,51 @@
+package com.zbigniewcieslinski.githubautocomplete.data.api
+
+import com.zbigniewcieslinski.githubautocomplete.data.api.dto.RepositorySearchResponseDto
+import com.zbigniewcieslinski.githubautocomplete.data.api.dto.UserSearchResponseDto
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.engine.HttpClientEngineFactory
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.logging.LogLevel
+import io.ktor.client.plugins.logging.Logging
+import io.ktor.client.request.get
+import io.ktor.client.request.parameter
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.serialization.json.Json
+
+expect fun httpClientEngineFactory(): HttpClientEngineFactory<*>
+
+class GitHubApiClient(
+    engineFactory: HttpClientEngineFactory<*> = httpClientEngineFactory(),
+) {
+    private val client: HttpClient = HttpClient(engineFactory) {
+        install(ContentNegotiation) {
+            json(
+                Json {
+                    ignoreUnknownKeys = true
+                    isLenient = true
+                },
+            )
+        }
+        install(Logging) {
+            level = LogLevel.INFO
+        }
+    }
+
+    suspend fun searchUsers(query: String): UserSearchResponseDto =
+        client.get("$BASE_URL/search/users") {
+            parameter("q", query)
+            parameter("per_page", PER_PAGE)
+        }.body()
+
+    suspend fun searchRepositories(query: String): RepositorySearchResponseDto =
+        client.get("$BASE_URL/search/repositories") {
+            parameter("q", query)
+            parameter("per_page", PER_PAGE)
+        }.body()
+
+    companion object {
+        const val BASE_URL = "https://api.github.com"
+        const val PER_PAGE = 30
+    }
+}
