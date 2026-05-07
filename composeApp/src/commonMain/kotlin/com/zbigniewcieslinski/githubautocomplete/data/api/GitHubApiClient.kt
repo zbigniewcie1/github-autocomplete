@@ -19,6 +19,7 @@ class GitHubApiClient(
     engineFactory: HttpClientEngineFactory<*> = httpClientEngineFactory(),
 ) {
     private val client: HttpClient = HttpClient(engineFactory) {
+        expectSuccess = true
         install(ContentNegotiation) {
             json(
                 Json {
