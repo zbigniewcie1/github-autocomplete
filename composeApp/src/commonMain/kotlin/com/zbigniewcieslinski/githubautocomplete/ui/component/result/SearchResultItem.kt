@@ -15,10 +15,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchResult
+import com.zbigniewcieslinski.githubautocomplete.resources.Res
+import com.zbigniewcieslinski.githubautocomplete.resources.result_type_repository
+import com.zbigniewcieslinski.githubautocomplete.resources.result_type_user
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SearchResultItem(
@@ -30,9 +35,13 @@ fun SearchResultItem(
         is SearchResult.User -> result.avatarUrl
         is SearchResult.Repository -> result.ownerAvatarUrl
     }
-    val secondary = when (result) {
-        is SearchResult.User -> "User"
-        is SearchResult.Repository -> result.fullName
+    val typeText = when (result) {
+        is SearchResult.User -> stringResource(Res.string.result_type_user)
+        is SearchResult.Repository -> stringResource(Res.string.result_type_repository)
+    }
+    val typeColor = when (result) {
+        is SearchResult.User -> MaterialTheme.colorScheme.primary
+        is SearchResult.Repository -> MaterialTheme.colorScheme.secondary
     }
     Row(
         modifier = modifier
@@ -56,13 +65,21 @@ fun SearchResultItem(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(
-                text = secondary,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            if (result is SearchResult.Repository) {
+                Text(
+                    text = result.fullName,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
+        Text(
+            text = typeText,
+            color = typeColor,
+            style = MaterialTheme.typography.labelSmall,
+            fontFamily = FontFamily.Monospace,
+        )
     }
 }

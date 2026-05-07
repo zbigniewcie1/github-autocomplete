@@ -3,4 +3,6 @@
     <string name="hint_subtitle">[Search 100M+ developers and repositories]</string>
     <string name="hint_headline_first">THREE LETTERS.</string>
     <string name="hint_headline_second">A MILLION MAKERS.</string>
+    <string name="result_type_user">[USER]</string>
+    <string name="result_type_repository">[REPO]</string>
 </resources>
