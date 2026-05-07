@@ -117,7 +117,7 @@ fun GitHubAutocomplete(
             sheetPeekHeight = 0.dp,
             sheetSwipeEnabled = false,
             sheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-            sheetContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            sheetContainerColor = MaterialTheme.colorScheme.background,
             sheetShadowElevation = 0.dp,
             sheetTonalElevation = 0.dp,
             containerColor = MaterialTheme.colorScheme.background,

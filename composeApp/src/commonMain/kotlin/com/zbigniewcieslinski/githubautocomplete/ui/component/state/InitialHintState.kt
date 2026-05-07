@@ -38,6 +38,13 @@ fun InitialHintState(modifier: Modifier = Modifier) {
         )
         Spacer(Modifier.height(24.dp))
         Text(
+            text = stringResource(Res.string.hint_subtitle),
+            color = MaterialTheme.colorScheme.primary,
+            style = MaterialTheme.typography.bodyMedium,
+            fontFamily = FontFamily.Monospace,
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
             text = stringResource(Res.string.hint_headline_first),
             color = MaterialTheme.colorScheme.onBackground,
             style = MaterialTheme.typography.displaySmall,
