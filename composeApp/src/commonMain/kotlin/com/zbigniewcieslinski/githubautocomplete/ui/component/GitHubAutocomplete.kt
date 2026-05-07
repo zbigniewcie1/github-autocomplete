@@ -1,16 +1,10 @@
 package com.zbigniewcieslinski.githubautocomplete.ui.component
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomSheetScaffold
+import androidx.compose.material3.BottomSheetScaffoldState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -26,7 +20,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -37,18 +33,17 @@ import com.zbigniewcieslinski.githubautocomplete.presentation.state.Autocomplete
 import com.zbigniewcieslinski.githubautocomplete.presentation.state.AutocompleteIntent
 import com.zbigniewcieslinski.githubautocomplete.presentation.state.AutocompleteState
 import com.zbigniewcieslinski.githubautocomplete.presentation.viewmodel.AutocompleteViewModel
-import com.zbigniewcieslinski.githubautocomplete.ui.component.result.SearchResultList
 import com.zbigniewcieslinski.githubautocomplete.ui.component.state.EmptyState
 import com.zbigniewcieslinski.githubautocomplete.ui.component.state.ErrorState
 import com.zbigniewcieslinski.githubautocomplete.ui.component.state.SearchPanel
 import com.zbigniewcieslinski.githubautocomplete.ui.component.state.LoadingState
-import com.zbigniewcieslinski.githubautocomplete.ui.component.state.TypeHintState
+import com.zbigniewcieslinski.githubautocomplete.ui.component.state.InitialState
 import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
 fun GitHubAutocomplete(
-    onResultClick: (htmlUrl: String) -> Unit,
+    onResultClick: (SearchResult) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: AutocompleteViewModel = koinViewModel(),
 ) {
@@ -62,15 +57,7 @@ fun GitHubAutocomplete(
     )
     val scaffoldState = rememberBottomSheetScaffoldState(bottomSheetState = sheetState)
 
-    LaunchedEffect(isSearchActive) {
-        if (isSearchActive) {
-            scaffoldState.bottomSheetState.expand()
-        } else {
-            keyboardController?.hide()
-            scaffoldState.bottomSheetState.hide()
-            viewModel.onIntent(AutocompleteIntent.QueryCleared)
-        }
-    }
+    ControlSheetState(isSearchActive, scaffoldState, keyboardController)
 
     BackHandler(enabled = isSearchActive) {
         isSearchActive = false
@@ -83,7 +70,7 @@ fun GitHubAutocomplete(
                 when (effect) {
                     is AutocompleteEffect.OpenResult -> {
                         isSearchActive = false
-                        onResultClick(effect.htmlUrl)
+                        onResultClick(effect.result)
                     }
                 }
             }
@@ -108,13 +95,13 @@ fun GitHubAutocomplete(
             modifier = Modifier.padding(scaffoldPadding),
             scaffoldState = scaffoldState,
             sheetPeekHeight = 0.dp,
-            sheetSwipeEnabled = false,
-            sheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-            sheetContainerColor = MaterialTheme.colorScheme.background,
             sheetShadowElevation = 0.dp,
             sheetTonalElevation = 0.dp,
-            containerColor = MaterialTheme.colorScheme.background,
             sheetDragHandle = null,
+            sheetSwipeEnabled = false,
+            sheetShape = RectangleShape,
+            sheetContainerColor = MaterialTheme.colorScheme.background,
+            containerColor = MaterialTheme.colorScheme.background,
             sheetContent = {
                 SearchSheetContent(
                     state = state,
@@ -145,13 +132,29 @@ private fun SearchSheetContent(
         when {
             state.isLoading -> LoadingState()
             state.showError -> ErrorState(error = state.error!!, onRetry = onRetry)
+            state.showEmpty -> EmptyState(query = state.query)
+            state.showInitialHint -> InitialState()
             state.showResults -> SearchResultList(
                 results = state.results,
                 onItemClick = onItemClick
             )
+        }
+    }
+}
 
-            state.showEmpty -> EmptyState(query = state.query)
-            state.showInitialHint -> TypeHintState()
+@Composable
+@OptIn(ExperimentalMaterial3Api::class)
+private fun ControlSheetState(
+    isSearchActive: Boolean,
+    scaffoldState: BottomSheetScaffoldState,
+    keyboardController: SoftwareKeyboardController?
+) {
+    LaunchedEffect(isSearchActive) {
+        if (isSearchActive) {
+            scaffoldState.bottomSheetState.expand()
+        } else {
+            keyboardController?.hide()
+            scaffoldState.bottomSheetState.hide()
         }
     }
 }

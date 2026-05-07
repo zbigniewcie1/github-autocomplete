@@ -43,7 +43,7 @@ class AutocompleteViewModel(
             AutocompleteIntent.QueryCleared -> onQueryChanged("")
             AutocompleteIntent.RetryRequested -> onRetry()
             is AutocompleteIntent.ResultClicked -> viewModelScope.launch {
-                _effects.send(AutocompleteEffect.OpenResult(intent.result.htmlUrl))
+                _effects.send(AutocompleteEffect.OpenResult(intent.result))
             }
         }
     }

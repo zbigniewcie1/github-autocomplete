@@ -1,0 +1,27 @@
+package com.zbigniewcieslinski.githubautocomplete.domain.model
+
+data class RepositoryDetails(
+    val id: Long,
+    val name: String,
+    val fullName: String,
+    val ownerLogin: String,
+    val ownerAvatarUrl: String,
+    val description: String?,
+    val htmlUrl: String,
+    val homepage: String?,
+    val stargazersCount: Int,
+    val forksCount: Int,
+    val watchersCount: Int,
+    val openIssuesCount: Int,
+    val subscribersCount: Int,
+    val language: String?,
+    val topics: List<String>,
+    val licenseSpdxId: String?,
+    val defaultBranch: String?,
+    val archived: Boolean,
+    val disabled: Boolean,
+    val fork: Boolean,
+    val parentFullName: String?,
+    val pushedAt: String?,
+    val createdAt: String?,
+)

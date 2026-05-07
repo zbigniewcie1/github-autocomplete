@@ -1,6 +1,8 @@
 package com.zbigniewcieslinski.githubautocomplete.data.api
 
+import com.zbigniewcieslinski.githubautocomplete.data.api.dto.RepositoryDetailDto
 import com.zbigniewcieslinski.githubautocomplete.data.api.dto.RepositorySearchResponseDto
+import com.zbigniewcieslinski.githubautocomplete.data.api.dto.UserDetailDto
 import com.zbigniewcieslinski.githubautocomplete.data.api.dto.UserSearchResponseDto
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -44,6 +46,12 @@ class GitHubApiClient(
             parameter("q", query)
             parameter("per_page", PER_PAGE)
         }.body()
+
+    suspend fun getUser(login: String): UserDetailDto =
+        client.get("$BASE_URL/users/$login").body()
+
+    suspend fun getRepository(owner: String, name: String): RepositoryDetailDto =
+        client.get("$BASE_URL/repos/$owner/$name").body()
 
     companion object {
         const val BASE_URL = "https://api.github.com"

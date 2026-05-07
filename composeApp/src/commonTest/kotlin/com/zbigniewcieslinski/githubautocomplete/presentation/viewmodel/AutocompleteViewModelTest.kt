@@ -134,13 +134,13 @@ class AutocompleteViewModelTest {
     }
 
     @Test
-    fun ResultClicked_emits_OpenResult_effect_with_html_url() = runTest(dispatcher) {
+    fun ResultClicked_emits_OpenResult_effect_with_search_result() = runTest(dispatcher) {
         val user = userFixture(login = "torvalds")
         viewModel.effects.test {
             viewModel.onIntent(AutocompleteIntent.ResultClicked(user))
             val effect = awaitItem()
             assertTrue(effect is AutocompleteEffect.OpenResult)
-            assertEquals(user.htmlUrl, effect.htmlUrl)
+            assertEquals(user, effect.result)
         }
     }
 }

@@ -13,7 +13,7 @@ import com.zbigniewcieslinski.githubautocomplete.resources.search_type_hint
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun TypeHintState(modifier: Modifier = Modifier) {
+fun InitialState(modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Text(
             text = stringResource(Res.string.search_type_hint),

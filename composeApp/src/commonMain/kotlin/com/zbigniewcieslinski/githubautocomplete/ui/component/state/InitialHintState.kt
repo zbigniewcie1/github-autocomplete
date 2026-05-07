@@ -25,7 +25,7 @@ import com.zbigniewcieslinski.githubautocomplete.resources.hint_headline_first
 import com.zbigniewcieslinski.githubautocomplete.resources.hint_headline_second
 import com.zbigniewcieslinski.githubautocomplete.resources.hint_subtitle
 import com.zbigniewcieslinski.githubautocomplete.resources.pointer
-import com.zbigniewcieslinski.githubautocomplete.ui.component.SearchTriggerSurface
+import com.zbigniewcieslinski.githubautocomplete.ui.component.SearchBarPlaceholder
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -53,7 +53,7 @@ fun SearchPanel(
 
             Tagline()
 
-            SearchTriggerSurface(onClick = onSearchActive)
+            SearchBarPlaceholder(onClick = onSearchActive)
 
             Image(
                 painter = painterResource(Res.drawable.pointer),
