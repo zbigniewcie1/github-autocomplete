@@ -6,6 +6,8 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomSheetScaffold
@@ -38,7 +40,7 @@ import com.zbigniewcieslinski.githubautocomplete.presentation.viewmodel.Autocomp
 import com.zbigniewcieslinski.githubautocomplete.ui.component.result.SearchResultList
 import com.zbigniewcieslinski.githubautocomplete.ui.component.state.EmptyState
 import com.zbigniewcieslinski.githubautocomplete.ui.component.state.ErrorState
-import com.zbigniewcieslinski.githubautocomplete.ui.component.state.InitialHintState
+import com.zbigniewcieslinski.githubautocomplete.ui.component.state.SearchPanel
 import com.zbigniewcieslinski.githubautocomplete.ui.component.state.LoadingState
 import com.zbigniewcieslinski.githubautocomplete.ui.component.state.TypeHintState
 import org.koin.compose.viewmodel.koinViewModel
@@ -66,6 +68,7 @@ fun GitHubAutocomplete(
         } else {
             keyboardController?.hide()
             scaffoldState.bottomSheetState.hide()
+            viewModel.onIntent(AutocompleteIntent.QueryCleared)
         }
     }
 
@@ -91,23 +94,13 @@ fun GitHubAutocomplete(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            AnimatedContent(
-                targetState = isSearchActive,
-                transitionSpec = {
-                    slideInVertically { -it } togetherWith slideOutVertically { -it }
-                },
-                label = "TopBarSwitch",
-            ) { active ->
-                if (active) {
-                    ActiveSearchTopBar(
-                        query = state.query,
-                        onQueryChange = { viewModel.onIntent(AutocompleteIntent.QueryChanged(it)) },
-                        onBack = { isSearchActive = false },
-                        onClear = { viewModel.onIntent(AutocompleteIntent.QueryCleared) },
-                    )
-                } else {
-                    SearchTriggerSurface(onClick = { isSearchActive = true })
-                }
+            if (isSearchActive) {
+                ActiveSearchTopBar(
+                    query = state.query,
+                    onQueryChange = { viewModel.onIntent(AutocompleteIntent.QueryChanged(it)) },
+                    onBack = { isSearchActive = false },
+                    onClear = { viewModel.onIntent(AutocompleteIntent.QueryCleared) },
+                )
             }
         },
     ) { scaffoldPadding ->
@@ -132,7 +125,11 @@ fun GitHubAutocomplete(
                 )
             },
         ) {
-            InitialHintState(modifier = Modifier.fillMaxSize())
+            SearchPanel(
+                modifier = Modifier.fillMaxSize(),
+                onSearchActive = { isSearchActive = true },
+                isSearchActive = isSearchActive
+            )
         }
     }
 }
@@ -148,7 +145,11 @@ private fun SearchSheetContent(
         when {
             state.isLoading -> LoadingState()
             state.showError -> ErrorState(error = state.error!!, onRetry = onRetry)
-            state.showResults -> SearchResultList(results = state.results, onItemClick = onItemClick)
+            state.showResults -> SearchResultList(
+                results = state.results,
+                onItemClick = onItemClick
+            )
+
             state.showEmpty -> EmptyState(query = state.query)
             state.showInitialHint -> TypeHintState()
         }
