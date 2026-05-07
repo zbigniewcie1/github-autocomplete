@@ -5,4 +5,9 @@
     <string name="hint_headline_second">A MILLION MAKERS.</string>
     <string name="result_type_user">[USER]</string>
     <string name="result_type_repository">[REPO]</string>
+    <string name="search_placeholder">Search GitHub users and repos…</string>
+    <string name="search_type_hint">Three letters to start.</string>
+    <string name="action_back">Back</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_search">Search</string>
 </resources>
