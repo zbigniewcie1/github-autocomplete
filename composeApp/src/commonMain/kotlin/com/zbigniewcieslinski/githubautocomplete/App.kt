@@ -7,8 +7,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.rememberNavController
-import com.zbigniewcieslinski.githubautocomplete.ui.navigation.AppNavHost
-import com.zbigniewcieslinski.githubautocomplete.ui.theme.GitHubAutocompleteTheme
+import com.zbigniewcieslinski.githubautocomplete.navigation.AppNavHost
+import com.zbigniewcieslinski.githubautocomplete.designSystem.theme.GitHubAutocompleteTheme
 
 @Composable
 fun App() {

@@ -3,9 +3,9 @@ package com.zbigniewcieslinski.githubautocomplete.ui.di
 import com.zbigniewcieslinski.githubautocomplete.domain.useCase.GetRepositoryDetailsUseCase
 import com.zbigniewcieslinski.githubautocomplete.domain.useCase.GetUserDetailsUseCase
 import com.zbigniewcieslinski.githubautocomplete.domain.useCase.SearchGitHubUseCase
-import com.zbigniewcieslinski.githubautocomplete.ui.home.AutocompleteViewModel
-import com.zbigniewcieslinski.githubautocomplete.ui.repositoryDetail.RepositoryDetailViewModel
-import com.zbigniewcieslinski.githubautocomplete.ui.userDetail.UserDetailViewModel
+import com.zbigniewcieslinski.githubautocomplete.ui.screens.home.AutocompleteViewModel
+import com.zbigniewcieslinski.githubautocomplete.ui.screens.repositoryDetail.RepositoryDetailViewModel
+import com.zbigniewcieslinski.githubautocomplete.ui.screens.userDetail.UserDetailViewModel
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module

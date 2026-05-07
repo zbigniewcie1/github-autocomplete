@@ -27,14 +27,17 @@ class GitHubSearchRepositoryImpl(
                 val users = async { apiClient.searchUsers(query) }
                 val repos = async { apiClient.searchRepositories(query) }
                 users.await().items.map { it.toDomain() } +
-                    repos.await().items.map { it.toDomain() }
+                        repos.await().items.map { it.toDomain() }
             }
         }
 
     override suspend fun getUserDetails(login: String): Result<UserDetails> =
         runRequest { apiClient.getUser(login).toDomain() }
 
-    override suspend fun getRepositoryDetails(owner: String, name: String): Result<RepositoryDetails> =
+    override suspend fun getRepositoryDetails(
+        owner: String,
+        name: String
+    ): Result<RepositoryDetails> =
         runRequest { apiClient.getRepository(owner, name).toDomain() }
 
     private suspend fun <T> runRequest(block: suspend () -> T): Result<T> =
@@ -46,14 +49,13 @@ class GitHubSearchRepositoryImpl(
             Result.failure(throwable.toAutocompleteError())
         }
 
-    private fun Throwable.toAutocompleteError(): AutocompleteError = when {
-        this is ResponseException && response.status == HttpStatusCode.Forbidden ->
-            AutocompleteError.RateLimit
-        this is HttpRequestTimeoutException ||
-            this is SocketTimeoutException ||
-            this is ConnectTimeoutException ||
-            this is IOException ->
-            AutocompleteError.Network
+    private fun Throwable.toAutocompleteError(): AutocompleteError = when (this) {
+        is ResponseException if response.status == HttpStatusCode.Forbidden -> AutocompleteError.RateLimit
+        is HttpRequestTimeoutException,
+        is SocketTimeoutException,
+        is ConnectTimeoutException,
+        is IOException -> AutocompleteError.Network
+
         else -> AutocompleteError.Unknown(message)
     }
 }
