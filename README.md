@@ -57,7 +57,7 @@ iosApp/iosApp/   .github/workflows/ci.yml   config/detekt/detekt.yml
 
 ## Reusability
 
-`GitHubAutocomplete` is a self-contained Composable that takes a single `onResultClick: (htmlUrl: String) -> Unit` callback. Two demo screens (`HomeScreen` and `AlternateScreen`) embed the same component with different click semantics — Home navigates to a detail screen; Alternate copies to clipboard and shows a snackbar. Same VM type, two contexts.
+`GitHubAutocomplete` is a self-contained Composable that takes a single `onResultClick: (htmlUrl: String) -> Unit` callback and resolves its own ViewModel via Koin. The host screen owns what happens on selection — in this demo `HomeScreen` navigates to a detail screen, but the component knows nothing about navigation, clipboard, or analytics. Drop it into any screen with a different callback for a different effect.
 
 ## Tradeoffs / out of scope
 
