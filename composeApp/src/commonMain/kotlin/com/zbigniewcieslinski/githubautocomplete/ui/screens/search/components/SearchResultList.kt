@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.zbigniewcieslinski.githubautocomplete.designSystem.component.ProfileBadge
 import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchResult
 import com.zbigniewcieslinski.githubautocomplete.resources.Res
 import com.zbigniewcieslinski.githubautocomplete.resources.result_type_repository
@@ -123,7 +124,7 @@ private fun ResultType(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        ResultTypeBadge(typeText, typeColor)
+        ProfileBadge(typeText, typeColor)
         if (result is SearchResult.Repository) {
             Text(
                 text = result.fullName,
@@ -136,18 +137,3 @@ private fun ResultType(
     }
 }
 
-@Composable
-private fun ResultTypeBadge(typeText: String, typeColor: Color) {
-    Surface(
-        color = typeColor.copy(alpha = 0.1f),
-        shape = MaterialTheme.shapes.small
-    ) {
-        Text(
-            text = typeText,
-            color = typeColor,
-            style = MaterialTheme.typography.labelSmall,
-            fontFamily = FontFamily.Monospace,
-            modifier = Modifier.padding(4.dp)
-        )
-    }
-}
