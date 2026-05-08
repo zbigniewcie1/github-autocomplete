@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,9 +44,10 @@ fun SearchIntro(
     ) {
         LazyColumn(
             horizontalAlignment = Alignment.CenterHorizontally,
+            contentPadding = PaddingValues(vertical = 24.dp),
             verticalArrangement = Arrangement.spacedBy(
                 space = 24.dp,
-                alignment = Alignment.CenterVertically
+                alignment = Alignment.Top
             ),
             modifier = modifier
                 .padding(16.dp)
@@ -86,22 +88,22 @@ private fun Tagline() {
         Text(
             text = stringResource(Res.string.hint_subtitle),
             color = MaterialTheme.colorScheme.primary,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodySmall,
             fontFamily = FontFamily.Monospace,
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
         Text(
             text = stringResource(Res.string.hint_headline_first),
             color = MaterialTheme.colorScheme.onBackground,
-            style = MaterialTheme.typography.displaySmall,
+            style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Black
         )
         Text(
             text = stringResource(Res.string.hint_headline_second),
             color = MaterialTheme.colorScheme.primary,
-            style = MaterialTheme.typography.displaySmall,
+            style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Black,
         )
     }
