@@ -1,4 +1,4 @@
-package com.zbigniewcieslinski.githubautocomplete.ui.screens.home
+package com.zbigniewcieslinski.githubautocomplete.ui.screens.search.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -29,7 +29,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun SearchPanel(
+fun SearchIntro(
     modifier: Modifier = Modifier,
     isSearchActive: Boolean = false,
     onSearchActive: () -> Unit,

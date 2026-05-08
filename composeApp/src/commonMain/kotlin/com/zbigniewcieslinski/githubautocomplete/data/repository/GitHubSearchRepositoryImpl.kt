@@ -2,7 +2,7 @@ package com.zbigniewcieslinski.githubautocomplete.data.repository
 
 import com.zbigniewcieslinski.githubautocomplete.network.GitHubApiClient
 import com.zbigniewcieslinski.githubautocomplete.data.model.mapper.toDomain
-import com.zbigniewcieslinski.githubautocomplete.domain.model.AutocompleteError
+import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchError
 import com.zbigniewcieslinski.githubautocomplete.domain.model.RepositoryDetails
 import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchResult
 import com.zbigniewcieslinski.githubautocomplete.domain.model.UserDetails
@@ -46,16 +46,16 @@ class GitHubSearchRepositoryImpl(
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (throwable: Throwable) {
-            Result.failure(throwable.toAutocompleteError())
+            Result.failure(throwable.toSearchError())
         }
 
-    private fun Throwable.toAutocompleteError(): AutocompleteError = when (this) {
-        is ResponseException if response.status == HttpStatusCode.Forbidden -> AutocompleteError.RateLimit
+    private fun Throwable.toSearchError(): SearchError = when (this) {
+        is ResponseException if response.status == HttpStatusCode.Forbidden -> SearchError.RateLimit
         is HttpRequestTimeoutException,
         is SocketTimeoutException,
         is ConnectTimeoutException,
-        is IOException -> AutocompleteError.Network
+        is IOException -> SearchError.Network
 
-        else -> AutocompleteError.Unknown(message)
+        else -> SearchError.Unknown(message)
     }
 }

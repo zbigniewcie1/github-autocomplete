@@ -9,6 +9,7 @@
     <string name="result_fork">[FORK]</string>
     <string name="search_placeholder">Search GitHub users and repos…</string>
     <string name="search_type_hint">Three letters to start.</string>
+    <string name="search_no_results">No results for \"%1$s\".</string>
     <string name="action_back">Back</string>
     <string name="action_clear">Clear</string>
     <string name="action_search">Search</string>

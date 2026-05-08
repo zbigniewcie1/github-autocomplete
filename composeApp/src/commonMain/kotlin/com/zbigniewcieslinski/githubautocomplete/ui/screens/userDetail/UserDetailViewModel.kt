@@ -2,7 +2,7 @@ package com.zbigniewcieslinski.githubautocomplete.ui.screens.userDetail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.zbigniewcieslinski.githubautocomplete.domain.model.AutocompleteError
+import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchError
 import com.zbigniewcieslinski.githubautocomplete.domain.useCase.GetUserDetailsUseCase
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -48,8 +48,8 @@ class UserDetailViewModel(
                     _state.update { it.copy(data = details, isLoading = false, error = null) }
                 }
                 .onFailure { throwable ->
-                    val mapped = throwable as? AutocompleteError
-                        ?: AutocompleteError.Unknown(throwable.message)
+                    val mapped = throwable as? SearchError
+                        ?: SearchError.Unknown(throwable.message)
                     _state.update { it.copy(isLoading = false, error = mapped) }
                 }
         }

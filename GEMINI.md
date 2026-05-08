@@ -24,11 +24,11 @@ GitHub user + repository autocomplete component shipped to Android and iOS from 
 
 ## Architecture
 
-- **Clean architecture** — strict `domain` / `data` / `presentation` / `ui` packages. Domain has zero framework deps; data depends on domain; presentation depends on domain; UI depends on presentation.
-- **MVI** — `AutocompleteState` (immutable data class with computed properties), `AutocompleteIntent` (sealed user actions), `AutocompleteEffect` (sealed one-shot side effects). ViewModel exposes `StateFlow<State>` + `Flow<Effect>` (Channel-backed).
-- **Repository pattern** — `GitHubSearchRepository` interface in domain, Ktor-backed impl in data with `expect/actual` engine factory (OkHttp Android / Darwin iOS).
+- **Clean architecture** — strict `domain` / `data` / `network` / `ui` packages. Domain has zero framework deps; data depends on domain; UI depends on domain.
+- **MVI** — `SearchState` (immutable data class with computed properties), `SearchIntent` (sealed user actions), `SearchEffect` (sealed one-shot side effects). ViewModel exposes `StateFlow<State>` + `Flow<Effect>` (Channel-backed).
+- **Repository pattern** — `GitHubSearchRepository` interface in domain, Ktor-backed impl in data. Networking uses Ktor's pure-Kotlin `CIO` engine — no `expect/actual` engine factory.
 - **Compose Navigation 2.8+** — type-safe `@Serializable` routes.
-- **Koin DI** — `appModule` aggregates `dataModule` + `presentationModule`. Initialized once per platform: `Application.onCreate()` on Android, `iOSApp.init()` on iOS.
+- **Koin DI** — `appModule` aggregates `dataModule` + `domainModule` + `uiModule`. Initialized once per platform: `Application.onCreate()` on Android, `iOSApp.init()` on iOS.
 
 ## Project structure
 
@@ -38,26 +38,32 @@ composeApp/src/
 │   ├── App.kt KoinInitializer.kt
 │   ├── di/AppModule.kt
 │   ├── domain/
-│   │   ├── model/{SearchResult, AutocompleteError}.kt
+│   │   ├── model/{SearchResult, SearchError, UserDetails, RepositoryDetails}.kt
 │   │   ├── repository/GitHubSearchRepository.kt
-│   │   └── useCase/SearchGitHubUseCase.kt
+│   │   ├── useCase/{SearchGitHubUseCase, GetUserDetailsUseCase, GetRepositoryDetailsUseCase}.kt
+│   │   └── di/DomainModule.kt
 │   ├── data/
-│   │   ├── api/GitHubApiClient.kt           (expect engine factory)
-│   │   ├── api/dto/{User,Repository,...}Dto.kt
-│   │   ├── api/mapper/{User,Repository}Mapper.kt
+│   │   ├── model/dto/{User,Repository,...}Dto.kt
+│   │   ├── model/mapper/{User,Repository,...}Mapper.kt
 │   │   ├── repository/GitHubSearchRepositoryImpl.kt
 │   │   └── di/DataModule.kt
-│   ├── presentation/
-│   │   ├── state/{AutocompleteState,AutocompleteIntent,AutocompleteEffect}.kt
-│   │   ├── viewmodel/AutocompleteViewModel.kt
-│   │   └── di/PresentationModule.kt
+│   ├── network/
+│   │   └── GitHubApiClient.kt                (Ktor + CIO, no expect/actual)
+│   ├── designSystem/
+│   │   ├── theme/{Color,Theme,Type}.kt
+│   │   ├── component/{ErrorState,LoadingState}.kt
+│   │   ├── component/detail/{MetaRow,ProfileScaffold,StatTile,TopicChip}.kt
+│   │   └── util/Formatters.kt
+│   ├── navigation/{Routes,AppNavHost}.kt
 │   └── ui/
-│       ├── theme/{Color,Theme,Type}.kt
-│       ├── component/{GitHubAutocomplete,SearchTriggerSurface,ActiveSearchTopBar}.kt
-│       ├── component/state/{InitialHintState,LoadingState,EmptyState,ErrorState,TypeHintState}.kt
-│       ├── component/result/{SearchResultList,SearchResultItem}.kt
-│       ├── screen/{HomeScreen,ResultDetailScreen}.kt
-│       └── navigation/{Routes,AppNavHost}.kt
+│       ├── di/UiModule.kt
+│       └── screens/
+│           ├── search/
+│           │   ├── {SearchScreen,SearchPanel,SearchState,SearchIntent,SearchEffect,SearchViewModel}.kt
+│           │   ├── {ActiveSearchTopBar,EmptyState,InitialState}.kt
+│           │   └── components/{SearchIntro,SearchBarPlaceholder,SearchResultList}.kt
+│           ├── userDetail/{UserDetailScreen,UserDetailState,UserDetailViewModel}.kt
+│           └── repositoryDetail/{RepositoryDetailScreen,RepositoryDetailState,RepositoryDetailViewModel}.kt
 ├── commonMain/composeResources/{values/strings.xml, drawable/}
 ├── androidMain/   iosMain/   commonTest/
 iosApp/iosApp/{iOSApp.swift, Info.plist}
@@ -84,13 +90,13 @@ iOS app: open `iosApp/iosApp.xcodeproj` in Xcode (regenerate via the KMP wizard 
 - **No backwards-compat hacks** when modifying code. Delete unused declarations rather than leaving `_` prefixes or "removed" comments.
 - **One file per data class** for domain models — do not bundle multiple types in `*Models.kt` files.
 - **commonTest forbids** — no MockK, no `java.util.UUID`, no `System.currentTimeMillis()`, no `Thread.sleep()`, no `MutableList.removeIf()`. Use Fakes from `testing/` package, `kotlinx.coroutines.test`, Turbine, `kotlin.time.Clock` injected for testability.
-- **State pattern** — `data class State` with computed `get()` properties for UI-derived flags (e.g. `showInitialHint`, `showResults`). No sealed `UiState<T>` here — single immutable state with fields.
+- **State pattern** — `data class State` with computed `get()` properties for UI-derived flags (e.g. `shouldShowTypingHint`, `shouldShowResults`). No sealed `UiState<T>` here — single immutable state with fields.
 - **Effects** — `Channel<Effect>(BUFFERED)` exposed via `receiveAsFlow()` for one-shot UI events. Collected in Composables via `repeatOnLifecycle(STARTED)` (lifecycle-aware) inline — no helper extracted unless reused.
-- **Repository result type** — `Result<List<X>>` with `AutocompleteError : Throwable()` sealed class as the failure payload. The `kotlin.Result` type works because errors extend `Throwable`.
+- **Repository result type** — `Result<List<X>>` with `SearchError : Throwable()` sealed class as the failure payload. The `kotlin.Result` type works because errors extend `Throwable`.
 - **Naming**:
   - `*UseCase` suffix for `domain/useCase/{feature}/` action classes
   - `*Repository` interface in domain, `*RepositoryImpl` in data
-  - `*ViewModel`, `*State`, `*Intent`, `*Effect` for presentation MVI elements
+  - `*ViewModel`, `*State`, `*Intent`, `*Effect` for MVI elements (co-located per feature under `ui/screens/<feature>/`)
   - DI modules end in `Module` and live in `di/` subpackages of each layer
 
 ## Brand & theme

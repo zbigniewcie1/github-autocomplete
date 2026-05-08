@@ -1,6 +1,6 @@
 package com.zbigniewcieslinski.githubautocomplete.ui.screens.repositoryDetail
 
-import com.zbigniewcieslinski.githubautocomplete.domain.model.AutocompleteError
+import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchError
 import com.zbigniewcieslinski.githubautocomplete.domain.model.RepositoryDetails
 
 data class RepositoryDetailState(
@@ -8,7 +8,7 @@ data class RepositoryDetailState(
     val name: String = "",
     val isLoading: Boolean = false,
     val data: RepositoryDetails? = null,
-    val error: AutocompleteError? = null,
+    val error: SearchError? = null,
 ) {
     val showLoading: Boolean get() = isLoading && data == null
     val showError: Boolean get() = error != null && data == null

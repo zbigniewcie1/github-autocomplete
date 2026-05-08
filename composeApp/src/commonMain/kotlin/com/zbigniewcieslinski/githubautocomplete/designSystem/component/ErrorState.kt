@@ -12,18 +12,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.zbigniewcieslinski.githubautocomplete.domain.model.AutocompleteError
+import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchError
 
 @Composable
 fun ErrorState(
-    error: AutocompleteError,
+    error: SearchError,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val message = when (error) {
-        AutocompleteError.Network -> "Network unavailable. Check your connection."
-        AutocompleteError.RateLimit -> "Rate limit reached. Try again shortly."
-        is AutocompleteError.Unknown -> "Something went wrong."
+        SearchError.Network -> "Network unavailable. Check your connection."
+        SearchError.RateLimit -> "Rate limit reached. Try again shortly."
+        is SearchError.Unknown -> "Something went wrong."
     }
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(

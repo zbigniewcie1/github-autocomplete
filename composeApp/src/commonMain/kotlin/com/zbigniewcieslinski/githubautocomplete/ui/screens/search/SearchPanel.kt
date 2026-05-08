@@ -1,4 +1,4 @@
-package com.zbigniewcieslinski.githubautocomplete.ui.screens.home
+package com.zbigniewcieslinski.githubautocomplete.ui.screens.search
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,14 +28,16 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchResult
 import com.zbigniewcieslinski.githubautocomplete.designSystem.component.ErrorState
 import com.zbigniewcieslinski.githubautocomplete.designSystem.component.LoadingState
+import com.zbigniewcieslinski.githubautocomplete.ui.screens.search.components.SearchIntro
+import com.zbigniewcieslinski.githubautocomplete.ui.screens.search.components.SearchResultList
 import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
-fun GitHubAutocomplete(
+fun SearchPanel(
     onResultClick: (SearchResult) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: AutocompleteViewModel = koinViewModel(),
+    viewModel: SearchViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -46,10 +48,10 @@ fun GitHubAutocomplete(
     )
     val scaffoldState = rememberBottomSheetScaffoldState(bottomSheetState = sheetState)
 
-    SheetExpansionHandler(state.isSearchActive, scaffoldState, keyboardController)
+    SheetExpansionHandler(state.isSearchOpen, scaffoldState, keyboardController)
 
-    BackHandler(enabled = state.isSearchActive) {
-        viewModel.onIntent(AutocompleteIntent.SearchClosed)
+    BackHandler(enabled = state.isSearchOpen) {
+        viewModel.onIntent(SearchIntent.SearchClosed)
     }
 
     EventHandler(
@@ -61,12 +63,12 @@ fun GitHubAutocomplete(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            if (state.isSearchActive) {
+            if (state.isSearchOpen) {
                 ActiveSearchTopBar(
                     query = state.query,
-                    onBack = { viewModel.onIntent(AutocompleteIntent.SearchClosed) },
-                    onQueryChange = { viewModel.onIntent(AutocompleteIntent.QueryChanged(it)) },
-                    onClear = { viewModel.onIntent(AutocompleteIntent.QueryCleared) },
+                    onBack = { viewModel.onIntent(SearchIntent.SearchClosed) },
+                    onQueryChange = { viewModel.onIntent(SearchIntent.QueryChanged(it)) },
+                    onClear = { viewModel.onIntent(SearchIntent.QueryCleared) },
                 )
             }
         },
@@ -85,19 +87,19 @@ fun GitHubAutocomplete(
             sheetContent = {
                 SearchSheetContent(
                     state = state,
-                    onRetry = { viewModel.onIntent(AutocompleteIntent.RetryRequested) },
+                    onRetry = { viewModel.onIntent(SearchIntent.RetryRequested) },
                     onItemClick = { result -> viewModel.onIntent(
-                        AutocompleteIntent.ResultClicked(
+                        SearchIntent.ResultClicked(
                             result
                         )
                     ) },
                 )
             },
         ) {
-            SearchPanel(
+            SearchIntro(
                 modifier = Modifier.fillMaxSize(),
-                onSearchActive = { viewModel.onIntent(AutocompleteIntent.SearchOpened) },
-                isSearchActive = state.isSearchActive,
+                onSearchActive = { viewModel.onIntent(SearchIntent.SearchOpened) },
+                isSearchActive = state.isSearchOpen,
             )
         }
     }
@@ -105,18 +107,18 @@ fun GitHubAutocomplete(
 
 @Composable
 private fun SearchSheetContent(
-    state: AutocompleteState,
+    state: SearchState,
     onRetry: () -> Unit,
     onItemClick: (SearchResult) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier.fillMaxSize()) {
         when {
-            state.isLoading -> LoadingState()
-            state.showError -> ErrorState(error = state.error!!, onRetry = onRetry)
-            state.showEmpty -> EmptyState(query = state.query)
-            state.showInitialHint -> InitialState()
-            state.showResults -> SearchResultList(
+            state.isSearching -> LoadingState()
+            state.shouldShowError -> ErrorState(error = state.error!!, onRetry = onRetry)
+            state.shouldShowNoResultsMessage -> EmptyState(query = state.query)
+            state.shouldShowTypingHint -> InitialState()
+            state.shouldShowResults -> SearchResultList(
                 results = state.results,
                 onItemClick = onItemClick
             )
@@ -143,7 +145,7 @@ private fun SheetExpansionHandler(
 
 @Composable
 private fun EventHandler(
-    viewModel: AutocompleteViewModel,
+    viewModel: SearchViewModel,
     onOpenResult: (SearchResult) -> Unit,
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -151,7 +153,7 @@ private fun EventHandler(
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             viewModel.effects.collect { effect ->
                 when (effect) {
-                    is AutocompleteEffect.OpenResult -> onOpenResult(effect.result)
+                    is SearchEffect.OpenResult -> onOpenResult(effect.result)
                 }
             }
         }

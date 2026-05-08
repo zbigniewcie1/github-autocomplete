@@ -1,4 +1,4 @@
-package com.zbigniewcieslinski.githubautocomplete.ui.screens.home
+package com.zbigniewcieslinski.githubautocomplete.ui.screens.search.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement

@@ -8,25 +8,25 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
-import com.zbigniewcieslinski.githubautocomplete.ui.screens.home.HomeScreen
+import com.zbigniewcieslinski.githubautocomplete.ui.screens.search.SearchScreen
 import com.zbigniewcieslinski.githubautocomplete.ui.screens.repositoryDetail.RepositoryDetailScreen
 import com.zbigniewcieslinski.githubautocomplete.ui.screens.userDetail.UserDetailScreen
 import com.zbigniewcieslinski.githubautocomplete.navigation.Route.UserDetail
-import com.zbigniewcieslinski.githubautocomplete.navigation.Route.Home
+import com.zbigniewcieslinski.githubautocomplete.navigation.Route.Search
 import com.zbigniewcieslinski.githubautocomplete.navigation.Route.RepositoryDetail
 
 @Composable
 fun AppNavHost(navController: NavHostController) {
     NavHost(
         navController = navController,
-        startDestination = Home,
+        startDestination = Search,
         enterTransition = { slideInHorizontally(initialOffsetX = { it }) },
         exitTransition = { ExitTransition.None },
         popEnterTransition = { EnterTransition.None },
         popExitTransition = { ExitTransition.None },
     ) {
-        composable<Home> {
-            HomeScreen(navController)
+        composable<Search> {
+            SearchScreen(navController)
         }
 
         composable<UserDetail> { entry ->

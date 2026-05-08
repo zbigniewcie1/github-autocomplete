@@ -8,11 +8,11 @@ The brief allowed iOS+Swift OR Android+Kotlin. I chose Compose Multiplatform to 
 
 ## Architecture
 
-- **Clean architecture** — strict `domain` / `data` / `presentation` / `ui` packages; domain has zero framework dependencies.
-- **MVI** — `AutocompleteState`, `AutocompleteIntent`, `AutocompleteEffect`. UI behavior is fully deterministic.
+- **Clean architecture** — strict `domain` / `data` / `network` / `ui` packages; domain has zero framework dependencies.
+- **MVI** — `SearchState`, `SearchIntent`, `SearchEffect`. UI behavior is fully deterministic.
 - **Repository pattern** — `GitHubSearchRepository` interface in domain, Ktor-backed impl in data.
 - **Compose Navigation 2.8+** — type-safe `@Serializable` routes, no string keys.
-- **Koin DI** — single `appModule` aggregates `dataModule` + `presentationModule`. Platform engine factory bound via `expect`/`actual`.
+- **Koin DI** — single `appModule` aggregates `dataModule` + `domainModule` + `uiModule`. Networking uses Ktor's `CIO` engine — pure-Kotlin, no `expect`/`actual` engine factory.
 
 ## Project structure
 
@@ -22,10 +22,13 @@ composeApp/
     commonMain/kotlin/com/zbigniewcieslinski/githubautocomplete/
       App.kt KoinInitializer.kt
       di/AppModule.kt
-      domain/{model,repository,useCase}/
-      data/{api,api/dto,api/mapper,repository,di}/
-      presentation/{state,viewmodel,di}/
-      ui/{theme,component,component/state,component/result,screen,navigation}/
+      domain/{model,repository,useCase,di}/
+      data/{model/dto,model/mapper,repository,di}/
+      network/GitHubApiClient.kt
+      designSystem/{theme,component,component/detail,util}/
+      navigation/{Routes,AppNavHost}.kt
+      ui/screens/{search,search/components,userDetail,repositoryDetail}/
+      ui/di/UiModule.kt
     androidMain/   iosMain/   commonTest/
 iosApp/iosApp/   .github/workflows/ci.yml   config/detekt/detekt.yml
 ```
@@ -57,7 +60,7 @@ iosApp/iosApp/   .github/workflows/ci.yml   config/detekt/detekt.yml
 
 ## Reusability
 
-`GitHubAutocomplete` is a self-contained Composable that takes a single `onResultClick: (htmlUrl: String) -> Unit` callback and resolves its own ViewModel via Koin. The host screen owns what happens on selection — in this demo `HomeScreen` navigates to a detail screen, but the component knows nothing about navigation, clipboard, or analytics. Drop it into any screen with a different callback for a different effect.
+`SearchPanel` is a self-contained Composable that takes a single `onResultClick: (SearchResult) -> Unit` callback and resolves its own ViewModel via Koin. The host screen owns what happens on selection — in this demo `SearchScreen` navigates to a detail screen, but the component knows nothing about navigation, clipboard, or analytics. Drop it into any screen with a different callback for a different effect.
 
 ## Tradeoffs / out of scope
 
@@ -69,7 +72,7 @@ iosApp/iosApp/   .github/workflows/ci.yml   config/detekt/detekt.yml
 
 ## Rate limit
 
-GitHub's unauthenticated Search API allows ~10 requests/min. A 300 ms debounce + `flatMapLatest` (cancel in-flight on new input) keeps real-world traffic well below that ceiling. HTTP 403 surfaces as `AutocompleteError.RateLimit` with a friendly retry hint.
+GitHub's unauthenticated Search API allows ~10 requests/min. A 300 ms debounce + `flatMapLatest` (cancel in-flight on new input) keeps real-world traffic well below that ceiling. HTTP 403 surfaces as `SearchError.RateLimit` with a friendly retry hint.
 
 ## What I'd add next
 

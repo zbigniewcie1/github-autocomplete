@@ -5,6 +5,7 @@ import com.zbigniewcieslinski.githubautocomplete.data.model.dto.RepositorySearch
 import com.zbigniewcieslinski.githubautocomplete.data.model.dto.UserDetailDto
 import com.zbigniewcieslinski.githubautocomplete.data.model.dto.UserSearchResponseDto
 import io.ktor.client.HttpClient
+import io.ktor.client.engine.HttpClientEngineFactory
 import io.ktor.client.call.body
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -15,14 +16,16 @@ import io.ktor.client.request.parameter
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
-class GitHubApiClient {
+class GitHubApiClient(
+    engineFactory: HttpClientEngineFactory<*> = CIO,
+) {
 
     companion object {
         const val BASE_URL = "https://api.github.com"
         const val PER_PAGE = 30
     }
 
-    private val client: HttpClient = HttpClient(CIO) {
+    private val client: HttpClient = HttpClient(engineFactory) {
         expectSuccess = true
         install(ContentNegotiation) {
             json(

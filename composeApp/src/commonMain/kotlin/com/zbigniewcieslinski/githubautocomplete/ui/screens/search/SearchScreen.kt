@@ -1,4 +1,4 @@
-package com.zbigniewcieslinski.githubautocomplete.ui.screens.home
+package com.zbigniewcieslinski.githubautocomplete.ui.screens.search
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -14,13 +14,13 @@ import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchResult.Repos
 
 
 @Composable
-fun HomeScreen(
+fun SearchScreen(
     navController: NavController
 ) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
-        GitHubAutocomplete(
+        SearchPanel(
             modifier = Modifier.padding(padding),
             onResultClick = { result ->
                 when (result) {

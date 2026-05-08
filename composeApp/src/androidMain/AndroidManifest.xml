@@ -3,7 +3,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
-        android:name=".GitHubAutocompleteApplication"
+        android:name=".GitHubApp"
         android:label="GitHub Autocomplete"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">

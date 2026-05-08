@@ -1,14 +1,11 @@
-package com.zbigniewcieslinski.githubautocomplete.ui.screens.home
+package com.zbigniewcieslinski.githubautocomplete.ui.screens.search
 
 import app.cash.turbine.test
-import com.zbigniewcieslinski.githubautocomplete.domain.model.AutocompleteError
+import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchError
 import com.zbigniewcieslinski.githubautocomplete.domain.useCase.SearchGitHubUseCase
-import com.zbigniewcieslinski.githubautocomplete.ui.screens.home.AutocompleteEffect
-import com.zbigniewcieslinski.githubautocomplete.ui.screens.home.AutocompleteIntent
 import com.zbigniewcieslinski.githubautocomplete.testing.FakeGitHubSearchRepository
 import com.zbigniewcieslinski.githubautocomplete.testing.repositoryFixture
 import com.zbigniewcieslinski.githubautocomplete.testing.userFixture
-import com.zbigniewcieslinski.githubautocomplete.ui.screens.home.AutocompleteViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -25,18 +22,18 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class AutocompleteViewModelTest {
+class SearchViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private lateinit var fake: FakeGitHubSearchRepository
     private lateinit var useCase: SearchGitHubUseCase
-    private lateinit var viewModel: AutocompleteViewModel
+    private lateinit var viewModel: SearchViewModel
 
     @BeforeTest
     fun setUp() {
         Dispatchers.setMain(dispatcher)
         fake = FakeGitHubSearchRepository()
         useCase = SearchGitHubUseCase(fake)
-        viewModel = AutocompleteViewModel(useCase)
+        viewModel = SearchViewModel(useCase)
     }
 
     @AfterTest
@@ -49,13 +46,13 @@ class AutocompleteViewModelTest {
         val initial = viewModel.state.value
         assertEquals("", initial.query)
         assertTrue(initial.results.isEmpty())
-        assertEquals(false, initial.isLoading)
+        assertEquals(false, initial.isSearching)
         assertNull(initial.error)
     }
 
     @Test
     fun query_below_min_length_does_not_trigger_search() = runTest(dispatcher) {
-        viewModel.onIntent(AutocompleteIntent.QueryChanged("ab"))
+        viewModel.onIntent(SearchIntent.QueryChanged("ab"))
         advanceTimeBy(500)
         advanceUntilIdle()
         assertEquals(0, fake.callCount)
@@ -64,7 +61,7 @@ class AutocompleteViewModelTest {
     @Test
     fun query_at_min_length_triggers_search_after_debounce() = runTest(dispatcher) {
         fake.nextResult = Result.success(listOf(userFixture()))
-        viewModel.onIntent(AutocompleteIntent.QueryChanged("abc"))
+        viewModel.onIntent(SearchIntent.QueryChanged("abc"))
         advanceTimeBy(299)
         assertEquals(0, fake.callCount)
         advanceTimeBy(2)
@@ -76,11 +73,11 @@ class AutocompleteViewModelTest {
     @Test
     fun rapid_query_changes_only_fire_latest_search() = runTest(dispatcher) {
         fake.nextResult = Result.success(emptyList())
-        viewModel.onIntent(AutocompleteIntent.QueryChanged("ab"))
+        viewModel.onIntent(SearchIntent.QueryChanged("ab"))
         advanceTimeBy(150)
-        viewModel.onIntent(AutocompleteIntent.QueryChanged("abc"))
+        viewModel.onIntent(SearchIntent.QueryChanged("abc"))
         advanceTimeBy(150)
-        viewModel.onIntent(AutocompleteIntent.QueryChanged("abcd"))
+        viewModel.onIntent(SearchIntent.QueryChanged("abcd"))
         advanceUntilIdle()
         assertEquals(1, fake.callCount)
         assertEquals("abcd", fake.lastQuery)
@@ -90,32 +87,32 @@ class AutocompleteViewModelTest {
     fun successful_search_updates_results_and_clears_loading() = runTest(dispatcher) {
         val results = listOf(userFixture(login = "alice"), repositoryFixture(name = "kotlin"))
         fake.nextResult = Result.success(results)
-        viewModel.onIntent(AutocompleteIntent.QueryChanged("kot"))
+        viewModel.onIntent(SearchIntent.QueryChanged("kot"))
         advanceUntilIdle()
         val final = viewModel.state.value
         assertEquals(2, final.results.size)
-        assertEquals(false, final.isLoading)
+        assertEquals(false, final.isSearching)
         assertNull(final.error)
     }
 
     @Test
     fun failed_search_sets_error_state() = runTest(dispatcher) {
-        fake.nextResult = Result.failure(AutocompleteError.Network)
-        viewModel.onIntent(AutocompleteIntent.QueryChanged("abc"))
+        fake.nextResult = Result.failure(SearchError.Network)
+        viewModel.onIntent(SearchIntent.QueryChanged("abc"))
         advanceUntilIdle()
         val final = viewModel.state.value
-        assertEquals(AutocompleteError.Network, final.error)
-        assertEquals(false, final.isLoading)
+        assertEquals(SearchError.Network, final.error)
+        assertEquals(false, final.isSearching)
     }
 
     @Test
     fun RetryRequested_re_runs_search_with_current_query() = runTest(dispatcher) {
-        fake.nextResult = Result.failure(AutocompleteError.Network)
-        viewModel.onIntent(AutocompleteIntent.QueryChanged("abc"))
+        fake.nextResult = Result.failure(SearchError.Network)
+        viewModel.onIntent(SearchIntent.QueryChanged("abc"))
         advanceUntilIdle()
         assertEquals(1, fake.callCount)
         fake.nextResult = Result.success(listOf(userFixture()))
-        viewModel.onIntent(AutocompleteIntent.RetryRequested)
+        viewModel.onIntent(SearchIntent.RetryRequested)
         advanceUntilIdle()
         assertEquals(2, fake.callCount)
         assertEquals("abc", fake.lastQuery)
@@ -124,9 +121,9 @@ class AutocompleteViewModelTest {
     @Test
     fun QueryCleared_resets_state() = runTest(dispatcher) {
         fake.nextResult = Result.success(listOf(userFixture()))
-        viewModel.onIntent(AutocompleteIntent.QueryChanged("abc"))
+        viewModel.onIntent(SearchIntent.QueryChanged("abc"))
         advanceUntilIdle()
-        viewModel.onIntent(AutocompleteIntent.QueryCleared)
+        viewModel.onIntent(SearchIntent.QueryCleared)
         advanceUntilIdle()
         val s = viewModel.state.value
         assertEquals("", s.query)
@@ -138,9 +135,9 @@ class AutocompleteViewModelTest {
     fun ResultClicked_emits_OpenResult_effect_with_search_result() = runTest(dispatcher) {
         val user = userFixture(login = "torvalds")
         viewModel.effects.test {
-            viewModel.onIntent(AutocompleteIntent.ResultClicked(user))
+            viewModel.onIntent(SearchIntent.ResultClicked(user))
             val effect = awaitItem()
-            assertTrue(effect is AutocompleteEffect.OpenResult)
+            assertTrue(effect is SearchEffect.OpenResult)
             assertEquals(user, effect.result)
         }
     }

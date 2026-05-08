@@ -1,7 +1,7 @@
 package com.zbigniewcieslinski.githubautocomplete.data.repository
 
 import com.zbigniewcieslinski.githubautocomplete.network.GitHubApiClient
-import com.zbigniewcieslinski.githubautocomplete.domain.model.AutocompleteError
+import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchError
 import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchResult
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -46,7 +46,7 @@ class GitHubSearchRepositoryImplTest {
         val repo = GitHubSearchRepositoryImpl(api)
         val result = repo.search("kotlin")
         assertTrue(result.isFailure)
-        assertEquals(AutocompleteError.RateLimit, result.exceptionOrNull())
+        assertEquals(SearchError.RateLimit, result.exceptionOrNull())
     }
 
     @Test
