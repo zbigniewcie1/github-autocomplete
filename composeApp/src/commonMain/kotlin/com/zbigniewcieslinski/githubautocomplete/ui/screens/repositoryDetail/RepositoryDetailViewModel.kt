@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchError
 import com.zbigniewcieslinski.githubautocomplete.domain.useCase.GetRepositoryDetailsUseCase
+import com.zbigniewcieslinski.githubautocomplete.ui.screens.repositoryDetail.RepositoryDetailIntent.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,35 +25,44 @@ class RepositoryDetailViewModel(
     val effects: Flow<RepositoryDetailEffect> = _effects.receiveAsFlow()
 
     fun load(owner: String, name: String) {
-        val current = _state.value
-        if (current.owner == owner && current.name == name && current.data != null) return
-        _state.update { it.copy(owner = owner, name = name) }
+        val state = getState()
+        if (state.owner == owner && state.name == name && state.data != null) return
+        updateState { copy(owner = owner, name = name) }
         fetch()
     }
 
     fun onIntent(intent: RepositoryDetailIntent) {
         when (intent) {
-            RepositoryDetailIntent.RetryRequested -> fetch()
-            is RepositoryDetailIntent.OpenUrlClicked -> viewModelScope.launch {
-                _effects.send(RepositoryDetailEffect.OpenUrl(intent.url))
-            }
+            is RetryRequested -> fetch()
+            is OpenUrlClicked -> onOpenUrl(intent.url)
+        }
+    }
+
+    private inline fun updateState(transform: RepositoryDetailState.() -> RepositoryDetailState) {
+        _state.update(transform)
+    }
+
+    private fun getState(): RepositoryDetailState = _state.value
+
+    private fun onOpenUrl(url: String) {
+        viewModelScope.launch {
+            _effects.send(RepositoryDetailEffect.OpenUrl(url))
         }
     }
 
     private fun fetch() {
-        val owner = _state.value.owner
-        val name = _state.value.name
-        if (owner.isBlank() || name.isBlank()) return
-        _state.update { it.copy(isLoading = true, error = null) }
+        val state = getState()
+        if (state.owner.isBlank() || state.name.isBlank()) return
+        updateState { copy(isLoading = true, error = null) }
         viewModelScope.launch {
-            getRepositoryDetails(owner, name)
+            getRepositoryDetails(state.owner, state.name)
                 .onSuccess { details ->
-                    _state.update { it.copy(data = details, isLoading = false, error = null) }
+                    updateState { copy(data = details, isLoading = false, error = null) }
                 }
                 .onFailure { throwable ->
                     val mapped = throwable as? SearchError
                         ?: SearchError.Unknown(throwable.message)
-                    _state.update { it.copy(isLoading = false, error = mapped) }
+                    updateState { copy(isLoading = false, error = mapped) }
                 }
         }
     }

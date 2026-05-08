@@ -33,7 +33,7 @@ fun AppNavHost(navController: NavHostController) {
             val route: UserDetail = entry.toRoute()
 
             UserDetailScreen(
-                login = route.login,
+                username = route.username,
                 onBack = navController::popBackStack
             )
         }

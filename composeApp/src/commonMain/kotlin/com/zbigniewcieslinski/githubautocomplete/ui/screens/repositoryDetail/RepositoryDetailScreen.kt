@@ -57,6 +57,7 @@ import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.M
 import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.StatTile
 import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.TopicChip
 import com.zbigniewcieslinski.githubautocomplete.designSystem.component.ErrorState
+import com.zbigniewcieslinski.githubautocomplete.designSystem.util.EffectListener
 import com.zbigniewcieslinski.githubautocomplete.designSystem.util.relativeTime
 import com.zbigniewcieslinski.githubautocomplete.designSystem.util.yearOf
 import org.jetbrains.compose.resources.stringResource
@@ -74,11 +75,9 @@ fun RepositoryDetailScreen(
 
     LaunchedEffect(owner, name) { viewModel.load(owner, name) }
 
-    LaunchedEffect(viewModel) {
-        viewModel.effects.collect { effect ->
-            when (effect) {
-                is RepositoryDetailEffect.OpenUrl -> uriHandler.openUri(effect.url)
-            }
+    EffectListener(viewModel.effects) { effect ->
+        when (effect) {
+            is RepositoryDetailEffect.OpenUrl -> uriHandler.openUri(effect.url)
         }
     }
 

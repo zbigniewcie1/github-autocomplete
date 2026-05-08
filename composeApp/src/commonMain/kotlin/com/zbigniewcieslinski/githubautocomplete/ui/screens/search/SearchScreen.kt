@@ -21,14 +21,12 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavController
 import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchResult
 import com.zbigniewcieslinski.githubautocomplete.designSystem.component.ErrorState
 import com.zbigniewcieslinski.githubautocomplete.designSystem.component.LoadingState
+import com.zbigniewcieslinski.githubautocomplete.designSystem.util.EffectListener
 import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchResult.Repository
 import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchResult.User
 import com.zbigniewcieslinski.githubautocomplete.navigation.Route
@@ -53,7 +51,7 @@ fun SearchScreen(
             modifier = Modifier.padding(padding),
             onResultClick = { result ->
                 when (result) {
-                    is User -> navigate(navController, UserDetail(login = result.login))
+                    is User -> navigate(navController, UserDetail(username = result.login))
                     is Repository -> navigate(
                         navController,
                         RepositoryDetail(owner = result.ownerLogin, name = result.name),
@@ -86,10 +84,11 @@ fun SearchPanel(
         viewModel.onIntent(SearchClosed)
     }
 
-    SearchEffectListener(
-        viewModel = viewModel,
-        onOpenResult = onResultClick,
-    )
+    EffectListener(viewModel.effects) { effect ->
+        when (effect) {
+            is SearchEffect.OpenResult -> onResultClick(effect.result)
+        }
+    }
 
     Scaffold(
         modifier = modifier,
@@ -167,23 +166,6 @@ private fun SheetExpansionHandler(
         } else {
             keyboardController?.hide()
             scaffoldState.bottomSheetState.hide()
-        }
-    }
-}
-
-@Composable
-private fun SearchEffectListener(
-    viewModel: SearchViewModel,
-    onOpenResult: (SearchResult) -> Unit,
-) {
-    val lifecycleOwner = LocalLifecycleOwner.current
-    LaunchedEffect(viewModel, lifecycleOwner) {
-        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            viewModel.effects.collect { effect ->
-                when (effect) {
-                    is SearchEffect.OpenResult -> onOpenResult(effect.result)
-                }
-            }
         }
     }
 }

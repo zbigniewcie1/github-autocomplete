@@ -51,26 +51,25 @@ import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.P
 import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.MetaRow
 import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.StatTile
 import com.zbigniewcieslinski.githubautocomplete.designSystem.component.ErrorState
+import com.zbigniewcieslinski.githubautocomplete.designSystem.util.EffectListener
 import com.zbigniewcieslinski.githubautocomplete.designSystem.util.yearOf
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun UserDetailScreen(
-    login: String,
+    username: String,
     onBack: () -> Unit,
     viewModel: UserDetailViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val uriHandler = LocalUriHandler.current
 
-    LaunchedEffect(login) { viewModel.load(login) }
+    LaunchedEffect(username) { viewModel.load(username) }
 
-    LaunchedEffect(viewModel) {
-        viewModel.effects.collect { effect ->
-            when (effect) {
-                is UserDetailEffect.OpenUrl -> uriHandler.openUri(effect.url)
-            }
+    EffectListener(viewModel.effects) { effect ->
+        when (effect) {
+            is UserDetailEffect.OpenUrl -> uriHandler.openUri(effect.url)
         }
     }
 

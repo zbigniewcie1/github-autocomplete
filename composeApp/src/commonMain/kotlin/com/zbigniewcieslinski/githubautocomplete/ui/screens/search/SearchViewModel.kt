@@ -3,6 +3,7 @@ package com.zbigniewcieslinski.githubautocomplete.ui.screens.search
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchError
+import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchResult
 import com.zbigniewcieslinski.githubautocomplete.domain.useCase.SearchGitHubUseCase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.zbigniewcieslinski.githubautocomplete.ui.screens.search.SearchIntent.*
 
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 class SearchViewModel(
@@ -40,21 +42,28 @@ class SearchViewModel(
 
     fun onIntent(intent: SearchIntent) {
         when (intent) {
-            is SearchIntent.QueryChanged -> onQueryChanged(intent.query)
-            is SearchIntent.QueryCleared -> onQueryChanged("")
-            is SearchIntent.RetryRequested -> onRetry()
-            is SearchIntent.SearchOpened -> _state.update { it.copy(isSearchOpen = true) }
-            is SearchIntent.SearchClosed -> closeSearch()
-            is SearchIntent.ResultClicked -> viewModelScope.launch {
-                closeSearch()
-                _effects.send(SearchEffect.OpenResult(intent.result))
-            }
+            is QueryChanged -> onQueryChanged(intent.query)
+            is QueryCleared -> onQueryChanged("")
+            is RetryRequested -> onRetry()
+            is SearchOpened -> openSearch()
+            is SearchClosed -> closeSearch()
+            is ResultClicked -> onResultClicked(intent.result)
         }
     }
 
+    private inline fun updateState(transform: SearchState.() -> SearchState) {
+        _state.update(transform)
+    }
+
+    private fun getState(): SearchState = _state.value
+
+    private fun openSearch() {
+        updateState { copy(isSearchOpen = true) }
+    }
+
     private fun closeSearch() {
-        _state.update {
-            it.copy(
+        updateState {
+            copy(
                 isSearchOpen = false,
                 query = "",
                 results = emptyList(),
@@ -64,11 +73,19 @@ class SearchViewModel(
     }
 
     private fun onQueryChanged(query: String) {
-        _state.update { it.copy(query = query, error = null) }
+        updateState { copy(query = query, error = null) }
     }
 
     private fun onRetry() {
-        viewModelScope.launch { performSearch(_state.value.query) }
+        val state = getState()
+        viewModelScope.launch { performSearch(state.query) }
+    }
+
+    private fun onResultClicked(result: SearchResult) {
+        viewModelScope.launch {
+            closeSearch()
+            _effects.send(SearchEffect.OpenResult(result))
+        }
     }
 
     private fun observeQuery() {
@@ -86,17 +103,17 @@ class SearchViewModel(
 
     private suspend fun performSearch(query: String) {
         if (query.length < SearchGitHubUseCase.MIN_QUERY_LENGTH) {
-            _state.update { it.copy(isSearching = false, results = emptyList(), error = null) }
+            updateState { copy(isSearching = false, results = emptyList(), error = null) }
             return
         }
-        _state.update { it.copy(isSearching = true, error = null) }
+        updateState { copy(isSearching = true, error = null) }
         searchGitHub(query)
             .onSuccess { results ->
-                _state.update { it.copy(results = results, isSearching = false, error = null) }
+                updateState { copy(results = results, isSearching = false, error = null) }
             }
             .onFailure { throwable ->
                 val mapped = throwable as? SearchError ?: SearchError.Unknown(throwable.message)
-                _state.update { it.copy(isSearching = false, error = mapped) }
+                updateState { copy(isSearching = false, error = mapped) }
             }
     }
 }
