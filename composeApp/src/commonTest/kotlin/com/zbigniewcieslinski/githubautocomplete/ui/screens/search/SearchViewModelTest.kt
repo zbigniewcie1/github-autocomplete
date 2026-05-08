@@ -106,7 +106,7 @@ class SearchViewModelTest {
     }
 
     @Test
-    fun RetryRequested_re_runs_search_with_current_query() = runTest(dispatcher) {
+    fun retry_requested_re_runs_search_with_current_query() = runTest(dispatcher) {
         fake.nextResult = Result.failure(SearchError.Network())
         viewModel.onIntent(SearchIntent.QueryChanged("abc"))
         advanceUntilIdle()
@@ -119,7 +119,7 @@ class SearchViewModelTest {
     }
 
     @Test
-    fun QueryCleared_resets_state() = runTest(dispatcher) {
+    fun query_cleared_resets_state() = runTest(dispatcher) {
         fake.nextResult = Result.success(listOf(userFixture()))
         viewModel.onIntent(SearchIntent.QueryChanged("abc"))
         advanceUntilIdle()
@@ -132,7 +132,7 @@ class SearchViewModelTest {
     }
 
     @Test
-    fun ResultClicked_emits_OpenResult_effect_with_search_result() = runTest(dispatcher) {
+    fun result_clicked_emits_open_result_effect_with_search_result() = runTest(dispatcher) {
         val user = userFixture(login = "torvalds")
         viewModel.effects.test {
             viewModel.onIntent(SearchIntent.ResultClicked(user))
