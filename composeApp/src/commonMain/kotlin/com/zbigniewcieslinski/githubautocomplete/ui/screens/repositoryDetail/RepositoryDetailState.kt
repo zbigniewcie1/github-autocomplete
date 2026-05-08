@@ -14,12 +14,3 @@ data class RepositoryDetailState(
     val showError: Boolean get() = error != null && data == null
     val showContent: Boolean get() = data != null
 }
-
-sealed class RepositoryDetailIntent {
-    data object RetryRequested : RepositoryDetailIntent()
-    data class OpenUrlClicked(val url: String) : RepositoryDetailIntent()
-}
-
-sealed class RepositoryDetailEffect {
-    data class OpenUrl(val url: String) : RepositoryDetailEffect()
-}

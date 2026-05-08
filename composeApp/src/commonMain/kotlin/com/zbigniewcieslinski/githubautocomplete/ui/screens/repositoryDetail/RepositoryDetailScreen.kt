@@ -52,6 +52,8 @@ import com.zbigniewcieslinski.githubautocomplete.resources.detail_repo_watchers
 import com.zbigniewcieslinski.githubautocomplete.resources.result_archived
 import com.zbigniewcieslinski.githubautocomplete.resources.result_fork
 import com.zbigniewcieslinski.githubautocomplete.resources.result_type_repository
+import com.zbigniewcieslinski.githubautocomplete.ui.screens.repositoryDetail.RepositoryDetailIntent.*
+import com.zbigniewcieslinski.githubautocomplete.ui.screens.repositoryDetail.RepositoryDetailEffect.OpenUrl
 import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.ProfileScaffold
 import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.MetaRow
 import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.StatTile
@@ -77,21 +79,26 @@ fun RepositoryDetailScreen(
 
     EffectListener(viewModel.effects) { effect ->
         when (effect) {
-            is RepositoryDetailEffect.OpenUrl -> uriHandler.openUri(effect.url)
+            is OpenUrl -> uriHandler.openUri(effect.url)
         }
     }
 
     ProfileScaffold(onBack = onBack) { padding ->
-        Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+        ) {
             when {
                 state.showLoading -> CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 state.showError -> ErrorState(
                     error = state.error!!,
-                    onRetry = { viewModel.onIntent(RepositoryDetailIntent.RetryRequested) },
+                    onRetry = { viewModel.onIntent(RetryRequested) },
                 )
                 state.showContent -> RepositoryContent(
                     repo = state.data!!,
-                    onOpenUrl = { viewModel.onIntent(RepositoryDetailIntent.OpenUrlClicked(it)) },
+                    onOpenUrl = { viewModel.onIntent(OpenUrlClicked(it)) },
                 )
             }
         }
