@@ -1,93 +1,51 @@
-# GitHub Autocomplete (Kotlin Multiplatform)
+# GitHub Autocomplete
 
-Type-ahead search across GitHub users and repositories. Single Compose Multiplatform codebase ships to Android and iOS.
+Type-ahead search across GitHub users and repositories. One Compose Multiplatform codebase, ships to Android and iOS.
 
-## Why KMP
+## A note on stack choice
 
-The brief allowed iOS+Swift OR Android+Kotlin. I chose Compose Multiplatform to ship one codebase to both targets, demonstrating the architectural patterns I'd bring to a senior KMP role: shared domain/data, shared MVI, and platform-thin UI shells.
+The role is for native mobile development. The challenge brief allowed iOS+Swift or Android+Kotlin, so I went with Kotlin Multiplatform + Compose Multiplatform — it lets one project demo on both platforms without doubling the work. The architecture is conventional native (MVI + clean layers + Koin DI), so if a project requires a fully native split (Kotlin/Android + Swift/iOS), the domain, data, and ViewModel layers port over with minimal change and the UI is rewritten per platform. KMP here is the delivery vehicle, not the point.
+
+## How it works
+
+- 300 ms debounce, `flatMapLatest` to cancel in-flight requests on new input.
+- Minimum 3 characters before a request fires.
+- Users and repositories fetched in parallel (`coroutineScope { async }`), merged, sorted alphabetically by login/name (case-insensitive `sortKey`), capped at 50.
+- Distinct UI states: typing hint (< 3 chars), loading, results list, empty (≥ 3 chars, zero matches), error. Errors split into `Network`, `RateLimit` (HTTP 403), and `Unknown`, each with a retry button.
 
 ## Architecture
 
-- **Clean architecture** — strict `domain` / `data` / `network` / `ui` packages; domain has zero framework dependencies.
-- **MVI** — `SearchState`, `SearchIntent`, `SearchEffect`. UI behavior is fully deterministic.
-- **Repository pattern** — `GitHubSearchRepository` interface in domain, Ktor-backed impl in data.
-- **Compose Navigation 2.8+** — type-safe `@Serializable` routes, no string keys.
-- **Koin DI** — single `appModule` aggregates `dataModule` + `domainModule` + `uiModule`. Networking uses Ktor's `CIO` engine — pure-Kotlin, no `expect`/`actual` engine factory.
-
-## Project structure
-
-```
-composeApp/
-  src/
-    commonMain/kotlin/com/zbigniewcieslinski/githubautocomplete/
-      App.kt KoinInitializer.kt
-      di/AppModule.kt
-      domain/{model,repository,useCase,di}/
-      data/{model/dto,model/mapper,repository,di}/
-      network/GitHubApiClient.kt
-      designSystem/{theme,component,component/detail,util}/
-      navigation/{Routes,AppNavHost}.kt
-      ui/screens/{search,search/components,userDetail,repositoryDetail}/
-      ui/di/UiModule.kt
-    androidMain/   iosMain/   commonTest/
-iosApp/iosApp/   .github/workflows/ci.yml   config/detekt/detekt.yml
-```
-
-## Tech stack
-
-| Layer | Tool | Version |
-|---|---|---|
-| Language | Kotlin | 2.2.21 |
-| UI | Compose Multiplatform | 1.9.1 |
-| Networking | Ktor (content-negotiation, kotlinx-serialization) | 3.3.1 |
-| DI | Koin (core, compose, viewmodel) | 4.1.1 |
-| Navigation | androidx.navigation:navigation-compose (KMP) | 2.9.1 |
-| Image loading | Coil 3 (multiplatform + Ktor3 fetcher) | 3.0.4 |
-| Async | kotlinx.coroutines + Flow | 1.10.2 |
-| Test | kotlin-test, kotlinx-coroutines-test, Turbine, ktor-client-mock | matched |
-| Quality | Detekt 1.23.8, Spotless 8.0.0 + ktlint 1.3.1 | |
-| JDK | required | 22 |
-
-## Run
-
-- **Android:** `./gradlew :composeApp:installDebug` and launch.
-- **iOS:** open `iosApp/iosApp.xcodeproj` in Xcode (regenerate via the KMP wizard if not present), select an iPhone simulator, press Run.
-
-## Test
-
-- Common + Android: `./gradlew :composeApp:testDebugUnitTest`
-- iOS simulator: `./gradlew :composeApp:iosSimulatorArm64Test`
+- `domain/` — models, repository interface, use cases. No framework imports.
+- `data/` — DTOs, mappers, Ktor-backed repository implementation.
+- `network/` — `GitHubApiClient` (Ktor). Engine is `expect`/`actual`: OkHttp on Android, Darwin on iOS.
+- `ui/` — Compose screens, MVI (`SearchState`, `SearchIntent`, `SearchEffect`), Koin-resolved ViewModels.
+- `designSystem/` — shared theme + reusable components.
+- `navigation/` — Compose Navigation 2.8+ with type-safe `@Serializable` routes.
 
 ## Reusability
 
-`SearchPanel` is a self-contained Composable that takes a single `onResultClick: (SearchResult) -> Unit` callback and resolves its own ViewModel via Koin. The host screen owns what happens on selection — in this demo `SearchScreen` navigates to a detail screen, but the component knows nothing about navigation, clipboard, or analytics. Drop it into any screen with a different callback for a different effect.
+`SearchPanel` (`ui/screens/search/SearchScreen.kt`) is a Composable that takes one callback — `onResultClick: (SearchResult) -> Unit` — and resolves its own `SearchViewModel` via Koin. The host owns what happens on selection. In this app it navigates to a detail screen; drop the same panel into another screen with a different callback and you get clipboard, share, analytics, etc., for free. The host needs Koin initialized (the demo does that in `KoinInitializer`), which is the only setup cost.
 
-## Tradeoffs / out of scope
+## Tests
 
-- No auth — unauthenticated GitHub API only.
-- No persistence — results live in memory.
-- No pagination beyond the merged-and-capped first 50 results.
-- No localization — English only.
-- Dark theme only (palette: `#141721` background, `#62D579` primary, `#6814E9` secondary, `#797C86` muted, `#FFFFFF` text).
+Unit tests in `commonTest` (~68 test functions, 11 files). The pieces worth pointing at:
 
-## Rate limit
+- `SearchViewModelTest` — virtual time + `StandardTestDispatcher`. Verifies the 300 ms debounce boundary (299 ms doesn't fire, 301 ms does), `flatMapLatest` cancellation on rapid input, the 3-char minimum, and error/retry transitions.
+- `GitHubSearchRepositoryImplTest` — `ktor-client-mock` `MockEngine` for 200/403/500. Confirms parallel fetch, error mapping, and partial-failure behavior.
+- `SearchGitHubUseCaseTest` — alphabetical sort and the 50-result cap (75 → 50).
 
-GitHub's unauthenticated Search API allows ~10 requests/min. A 300 ms debounce + `flatMapLatest` (cancel in-flight on new input) keeps real-world traffic well below that ceiling. HTTP 403 surfaces as `SearchError.RateLimit` with a friendly retry hint.
+Run: `./gradlew :composeApp:testDebugUnitTest` (Android + common), `./gradlew :composeApp:iosSimulatorArm64Test` (iOS sim).
 
-## What I'd add next
+## Run
 
-- Disk caching with stale-while-revalidate (SQLDelight or simple TTL).
-- Optional Personal Access Token via env var to lift rate limits.
-- Accessibility labels + dynamic type sizing.
-- Light theme + theme toggle.
+- Android: `./gradlew :composeApp:installDebug`.
+- iOS: open `iosApp/iosApp.xcodeproj` in Xcode, pick a simulator, Run.
 
-## Notes for the iOS Xcode project
+## Tech
 
-The Kotlin side (Swift entry, `MainViewController`, framework config) is ready. The `iosApp/iosApp.xcodeproj` is generated by the KMP project wizard in Android Studio (Compose Multiplatform template). If missing, run "New → Compose Multiplatform" in Android Studio targeting this folder, or open the existing structure in Xcode and add a Run Script build phase calling:
+Kotlin 2.2.21, Compose Multiplatform 1.9.1, Ktor 3.3.1 (OkHttp + Darwin), Koin 4.1.1, kotlinx.coroutines 1.10.2, Coil 3, Detekt + Spotless. JDK 22.
 
-```bash
-cd "$SRCROOT/.."
-./gradlew :composeApp:embedAndSignAppleFrameworkForXcode
-```
+## Out of scope
 
-with the framework search path pointing at `$(BUILT_PRODUCTS_DIR)`.
+- No auth — unauthenticated GitHub Search API (~10 req/min). The 300 ms debounce keeps real usage well under the limit; 403 surfaces as `SearchError.RateLimit`.
+- No persistence, no pagination beyond the merged-and-capped first 50, English only, dark theme only.
