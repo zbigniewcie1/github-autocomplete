@@ -1,6 +1,6 @@
-package com.zbigniewcieslinski.githubautocomplete.data.api.mapper
+package com.zbigniewcieslinski.githubautocomplete.data.model.mapper
 
-import com.zbigniewcieslinski.githubautocomplete.data.api.dto.UserDetailDto
+import com.zbigniewcieslinski.githubautocomplete.data.model.dto.UserDetailDto
 import com.zbigniewcieslinski.githubautocomplete.domain.model.UserDetails
 
 fun UserDetailDto.toDomain(): UserDetails =

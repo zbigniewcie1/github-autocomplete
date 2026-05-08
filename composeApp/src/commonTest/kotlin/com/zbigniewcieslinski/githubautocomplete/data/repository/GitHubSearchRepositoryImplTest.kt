@@ -1,6 +1,6 @@
 package com.zbigniewcieslinski.githubautocomplete.data.repository
 
-import com.zbigniewcieslinski.githubautocomplete.data.api.GitHubApiClient
+import com.zbigniewcieslinski.githubautocomplete.network.GitHubApiClient
 import com.zbigniewcieslinski.githubautocomplete.domain.model.AutocompleteError
 import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchResult
 import io.ktor.client.engine.mock.MockEngine

@@ -1,4 +1,4 @@
-package com.zbigniewcieslinski.githubautocomplete.data.api.dto
+package com.zbigniewcieslinski.githubautocomplete.data.model.dto
 
 import kotlinx.serialization.Serializable
 

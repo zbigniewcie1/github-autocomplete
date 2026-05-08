@@ -1,6 +1,6 @@
-package com.zbigniewcieslinski.githubautocomplete.data.api.mapper
+package com.zbigniewcieslinski.githubautocomplete.data.model.mapper
 
-import com.zbigniewcieslinski.githubautocomplete.data.api.dto.RepositoryDto
+import com.zbigniewcieslinski.githubautocomplete.data.model.dto.RepositoryDto
 import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchResult
 
 fun RepositoryDto.toDomain(): SearchResult.Repository =

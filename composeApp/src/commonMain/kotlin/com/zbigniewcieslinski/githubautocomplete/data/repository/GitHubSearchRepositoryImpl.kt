@@ -1,7 +1,7 @@
 package com.zbigniewcieslinski.githubautocomplete.data.repository
 
-import com.zbigniewcieslinski.githubautocomplete.data.api.GitHubApiClient
-import com.zbigniewcieslinski.githubautocomplete.data.api.mapper.toDomain
+import com.zbigniewcieslinski.githubautocomplete.network.GitHubApiClient
+import com.zbigniewcieslinski.githubautocomplete.data.model.mapper.toDomain
 import com.zbigniewcieslinski.githubautocomplete.domain.model.AutocompleteError
 import com.zbigniewcieslinski.githubautocomplete.domain.model.RepositoryDetails
 import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchResult
