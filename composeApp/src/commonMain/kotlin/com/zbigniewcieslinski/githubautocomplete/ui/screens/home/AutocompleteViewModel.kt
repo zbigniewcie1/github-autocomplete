@@ -26,6 +26,10 @@ class AutocompleteViewModel(
     private val searchGitHub: SearchGitHubUseCase,
 ) : ViewModel() {
 
+    companion object {
+        private const val DEBOUNCE_MS = 300L
+    }
+
     private val _state = MutableStateFlow(AutocompleteState())
     val state: StateFlow<AutocompleteState> = _state.asStateFlow()
 
@@ -94,9 +98,5 @@ class AutocompleteViewModel(
                 val mapped = throwable as? AutocompleteError ?: AutocompleteError.Unknown(throwable.message)
                 _state.update { it.copy(isLoading = false, error = mapped) }
             }
-    }
-
-    companion object {
-        private const val DEBOUNCE_MS = 300L
     }
 }

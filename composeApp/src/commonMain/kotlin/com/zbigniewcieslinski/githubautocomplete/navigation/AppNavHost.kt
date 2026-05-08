@@ -11,37 +11,40 @@ import androidx.navigation.toRoute
 import com.zbigniewcieslinski.githubautocomplete.ui.screens.home.HomeScreen
 import com.zbigniewcieslinski.githubautocomplete.ui.screens.repositoryDetail.RepositoryDetailScreen
 import com.zbigniewcieslinski.githubautocomplete.ui.screens.userDetail.UserDetailScreen
+import com.zbigniewcieslinski.githubautocomplete.navigation.Route.UserDetail
+import com.zbigniewcieslinski.githubautocomplete.navigation.Route.Home
+import com.zbigniewcieslinski.githubautocomplete.navigation.Route.RepositoryDetail
 
 @Composable
 fun AppNavHost(navController: NavHostController) {
     NavHost(
         navController = navController,
-        startDestination = Route.Home,
+        startDestination = Home,
         enterTransition = { slideInHorizontally(initialOffsetX = { it }) },
         exitTransition = { ExitTransition.None },
         popEnterTransition = { EnterTransition.None },
         popExitTransition = { ExitTransition.None },
     ) {
-        composable<Route.Home> {
+        composable<Home> {
             HomeScreen(navController)
         }
 
-        composable<Route.UserDetail> { entry ->
-            val route: Route.UserDetail = entry.toRoute()
+        composable<UserDetail> { entry ->
+            val route: UserDetail = entry.toRoute()
 
             UserDetailScreen(
                 login = route.login,
-                onBack = { navController.popBackStack() }
+                onBack = navController::popBackStack
             )
         }
 
-        composable<Route.RepositoryDetail> { entry ->
-            val route: Route.RepositoryDetail = entry.toRoute()
+        composable<RepositoryDetail> { entry ->
+            val route: RepositoryDetail = entry.toRoute()
 
             RepositoryDetailScreen(
                 owner = route.owner,
                 name = route.name,
-                onBack = { navController.popBackStack() },
+                onBack = navController::popBackStack
             )
         }
     }
