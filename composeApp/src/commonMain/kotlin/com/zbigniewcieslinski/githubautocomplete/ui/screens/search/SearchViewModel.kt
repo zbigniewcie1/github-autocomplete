@@ -83,7 +83,6 @@ class SearchViewModel(
 
     private fun onResultClicked(result: SearchResult) {
         viewModelScope.launch {
-            closeSearch()
             _effects.send(SearchEffect.OpenResult(result))
         }
     }

@@ -35,6 +35,7 @@ import com.zbigniewcieslinski.githubautocomplete.resources.detail_user_joined
 import com.zbigniewcieslinski.githubautocomplete.resources.detail_user_repos
 import com.zbigniewcieslinski.githubautocomplete.resources.result_type_user
 import com.zbigniewcieslinski.githubautocomplete.designSystem.component.BrandedButton
+import com.zbigniewcieslinski.githubautocomplete.designSystem.component.BrandedFilledButton
 import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.ProfileAvatar
 import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.ProfileDescription
 import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.ProfileScaffold
@@ -177,7 +178,7 @@ private fun Joined(user: UserDetails) {
 
 @Composable
 private fun Actions(htmlUrl: String, onOpenUrl: (String) -> Unit) {
-    BrandedButton(
+    BrandedFilledButton(
         onClick = { onOpenUrl(htmlUrl) },
         text = Res.string.detail_open_on_github,
         modifier = Modifier.fillMaxWidth(),

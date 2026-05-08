@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,7 +41,7 @@ fun SearchIntro(
         exit = fadeOut(),
         enter = fadeIn()
     ) {
-        Column(
+        LazyColumn(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(
                 space = 24.dp,
@@ -50,15 +52,26 @@ fun SearchIntro(
                 .fillMaxSize()
         ) {
 
-            Tagline()
+            item {
+                Tagline()
+            }
 
-            SearchBarPlaceholder(onClick = onSearchActive)
+            item {
+                SearchBarPlaceholder(
+                    modifier = Modifier
+                        .widthIn(max = 480.dp)
+                        .fillMaxWidth(),
+                    onClick = onSearchActive
+                )
+            }
 
-            Image(
-                painter = painterResource(Res.drawable.pointer),
-                contentDescription = null,
-                modifier = Modifier.size(140.dp)
-            )
+            item {
+                Image(
+                    painter = painterResource(Res.drawable.pointer),
+                    contentDescription = null,
+                    modifier = Modifier.size(140.dp)
+                )
+            }
         }
     }
 }
@@ -66,7 +79,9 @@ fun SearchIntro(
 @Composable
 private fun Tagline() {
     Column(
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .widthIn(max = 480.dp)
+            .fillMaxWidth()
     ) {
         Text(
             text = stringResource(Res.string.hint_subtitle),
