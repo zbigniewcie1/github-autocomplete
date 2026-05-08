@@ -28,11 +28,12 @@ fun RowScope.StatTile(
         color = MaterialTheme.colorScheme.surfaceVariant,
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(PaddingValues(horizontal = 8.dp, vertical = 16.dp)),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(PaddingValues(horizontal = 8.dp, vertical = 16.dp)),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.Center,
         ) {
             Text(
                 text = value.formatCompact(),

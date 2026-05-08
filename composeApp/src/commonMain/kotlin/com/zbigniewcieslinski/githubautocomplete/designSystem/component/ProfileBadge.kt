@@ -11,17 +11,20 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun ProfileBadge(text: String, color: Color) {
+fun ProfileBadge(
+    text: String,
+    color: Color,
+) {
     Surface(
         color = color.copy(alpha = 0.1f),
-        shape = MaterialTheme.shapes.small
+        shape = MaterialTheme.shapes.small,
     ) {
         Text(
             text = text,
             color = color,
             style = MaterialTheme.typography.labelSmall,
             fontFamily = FontFamily.Monospace,
-            modifier = Modifier.padding(4.dp)
+            modifier = Modifier.padding(4.dp),
         )
     }
 }

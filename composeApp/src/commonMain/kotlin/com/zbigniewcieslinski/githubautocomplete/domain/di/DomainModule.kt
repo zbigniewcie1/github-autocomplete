@@ -6,8 +6,9 @@ import com.zbigniewcieslinski.githubautocomplete.domain.useCase.SearchGitHubUseC
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 
-val domainModule = module {
-    singleOf(::SearchGitHubUseCase)
-    singleOf(::GetUserDetailsUseCase)
-    singleOf(::GetRepositoryDetailsUseCase)
-}
+val domainModule =
+    module {
+        singleOf(::SearchGitHubUseCase)
+        singleOf(::GetUserDetailsUseCase)
+        singleOf(::GetRepositoryDetailsUseCase)
+    }

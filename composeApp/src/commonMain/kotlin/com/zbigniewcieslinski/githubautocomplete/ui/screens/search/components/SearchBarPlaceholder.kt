@@ -28,10 +28,11 @@ fun SearchBarPlaceholder(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp)
-            .height(56.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp)
+                .height(56.dp),
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.onBackground,
         onClick = onClick,
@@ -39,9 +40,10 @@ fun SearchBarPlaceholder(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier
-                .padding(horizontal = 16.dp)
-                .fillMaxSize()
+            modifier =
+                Modifier
+                    .padding(horizontal = 16.dp)
+                    .fillMaxSize(),
         ) {
             Icon(
                 imageVector = Icons.Default.Search,

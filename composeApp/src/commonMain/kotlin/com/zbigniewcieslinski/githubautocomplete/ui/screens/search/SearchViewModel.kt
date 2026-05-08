@@ -5,6 +5,12 @@ import androidx.lifecycle.viewModelScope
 import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchError
 import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchResult
 import com.zbigniewcieslinski.githubautocomplete.domain.useCase.SearchGitHubUseCase
+import com.zbigniewcieslinski.githubautocomplete.ui.screens.search.SearchIntent.QueryChanged
+import com.zbigniewcieslinski.githubautocomplete.ui.screens.search.SearchIntent.QueryCleared
+import com.zbigniewcieslinski.githubautocomplete.ui.screens.search.SearchIntent.ResultClicked
+import com.zbigniewcieslinski.githubautocomplete.ui.screens.search.SearchIntent.RetryRequested
+import com.zbigniewcieslinski.githubautocomplete.ui.screens.search.SearchIntent.SearchClosed
+import com.zbigniewcieslinski.githubautocomplete.ui.screens.search.SearchIntent.SearchOpened
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.Channel
@@ -21,13 +27,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import com.zbigniewcieslinski.githubautocomplete.ui.screens.search.SearchIntent.*
 
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 class SearchViewModel(
     private val searchGitHub: SearchGitHubUseCase,
 ) : ViewModel() {
-
     companion object {
         private const val DEBOUNCE_MS = 300L
     }
@@ -38,7 +42,9 @@ class SearchViewModel(
     private val _effects = Channel<SearchEffect>(Channel.BUFFERED)
     val effects: Flow<SearchEffect> = _effects.receiveAsFlow()
 
-    init { observeQuery() }
+    init {
+        observeQuery()
+    }
 
     fun onIntent(intent: SearchIntent) {
         when (intent) {
@@ -88,17 +94,19 @@ class SearchViewModel(
     }
 
     private fun observeQuery() {
-        state.map { it.query }
+        state
+            .map { it.query }
             .distinctUntilChanged()
             .debounce(DEBOUNCE_MS)
             .flatMapLatest { query -> searchFlow(query) }
             .launchIn(viewModelScope)
     }
 
-    private fun searchFlow(query: String): Flow<Unit> = flow {
-        performSearch(query)
-        emit(Unit)
-    }
+    private fun searchFlow(query: String): Flow<Unit> =
+        flow {
+            performSearch(query)
+            emit(Unit)
+        }
 
     private suspend fun performSearch(query: String) {
         if (query.length < SearchGitHubUseCase.MIN_QUERY_LENGTH) {
@@ -109,8 +117,7 @@ class SearchViewModel(
         searchGitHub(query)
             .onSuccess { results ->
                 updateState { copy(results = results, isSearching = false, error = null) }
-            }
-            .onFailure { throwable ->
+            }.onFailure { throwable ->
                 val mapped = throwable as? SearchError ?: SearchError.Unknown(throwable.message)
                 updateState { copy(isSearching = false, error = mapped) }
             }

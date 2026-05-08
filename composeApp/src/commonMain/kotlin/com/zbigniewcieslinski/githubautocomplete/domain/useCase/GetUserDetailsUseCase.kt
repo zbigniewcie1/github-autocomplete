@@ -6,6 +6,5 @@ import com.zbigniewcieslinski.githubautocomplete.domain.repository.GitHubSearchR
 class GetUserDetailsUseCase(
     private val repository: GitHubSearchRepository,
 ) {
-    suspend operator fun invoke(login: String): Result<UserDetails> =
-        repository.getUserDetails(login)
+    suspend operator fun invoke(login: String): Result<UserDetails> = repository.getUserDetails(login)
 }

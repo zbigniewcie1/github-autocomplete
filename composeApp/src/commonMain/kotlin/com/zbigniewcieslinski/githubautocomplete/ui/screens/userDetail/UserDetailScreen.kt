@@ -25,6 +25,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zbigniewcieslinski.githubautocomplete.designSystem.component.BrandedFilledButton
+import com.zbigniewcieslinski.githubautocomplete.designSystem.component.ErrorState
+import com.zbigniewcieslinski.githubautocomplete.designSystem.component.ProfileBadge
+import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.MetaRow
+import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.ProfileAvatar
+import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.ProfileDescription
+import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.ProfileScaffold
+import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.ProfileStat
+import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.ProfileStats
+import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.ProfileTags
+import com.zbigniewcieslinski.githubautocomplete.designSystem.util.EffectListener
+import com.zbigniewcieslinski.githubautocomplete.designSystem.util.yearOf
 import com.zbigniewcieslinski.githubautocomplete.domain.model.UserDetails
 import com.zbigniewcieslinski.githubautocomplete.resources.Res
 import com.zbigniewcieslinski.githubautocomplete.resources.detail_open_on_github
@@ -34,19 +46,6 @@ import com.zbigniewcieslinski.githubautocomplete.resources.detail_user_hireable
 import com.zbigniewcieslinski.githubautocomplete.resources.detail_user_joined
 import com.zbigniewcieslinski.githubautocomplete.resources.detail_user_repos
 import com.zbigniewcieslinski.githubautocomplete.resources.result_type_user
-import com.zbigniewcieslinski.githubautocomplete.designSystem.component.BrandedButton
-import com.zbigniewcieslinski.githubautocomplete.designSystem.component.BrandedFilledButton
-import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.ProfileAvatar
-import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.ProfileDescription
-import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.ProfileScaffold
-import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.ProfileStat
-import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.ProfileStats
-import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.ProfileTags
-import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.MetaRow
-import com.zbigniewcieslinski.githubautocomplete.designSystem.component.ErrorState
-import com.zbigniewcieslinski.githubautocomplete.designSystem.component.ProfileBadge
-import com.zbigniewcieslinski.githubautocomplete.designSystem.util.EffectListener
-import com.zbigniewcieslinski.githubautocomplete.designSystem.util.yearOf
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -71,21 +70,26 @@ fun UserDetailScreen(
         Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
             when {
                 state.showLoading -> CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-                state.showError -> ErrorState(
-                    error = state.error!!,
-                    onRetry = { viewModel.onIntent(UserDetailIntent.RetryRequested) },
-                )
-                state.showContent -> UserContent(
-                    user = state.data!!,
-                    onOpenUrl = { viewModel.onIntent(UserDetailIntent.OpenUrlClicked(it)) },
-                )
+                state.showError ->
+                    ErrorState(
+                        error = state.error!!,
+                        onRetry = { viewModel.onIntent(UserDetailIntent.RetryRequested) },
+                    )
+                state.showContent ->
+                    UserContent(
+                        user = state.data!!,
+                        onOpenUrl = { viewModel.onIntent(UserDetailIntent.OpenUrlClicked(it)) },
+                    )
             }
         }
     }
 }
 
 @Composable
-private fun UserContent(user: UserDetails, onOpenUrl: (String) -> Unit) {
+private fun UserContent(
+    user: UserDetails,
+    onOpenUrl: (String) -> Unit,
+) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(24.dp),
@@ -136,11 +140,12 @@ private fun Avatar(user: UserDetails) {
 @Composable
 private fun Stats(user: UserDetails) {
     ProfileStats(
-        stats = listOf(
-            ProfileStat(user.followers, stringResource(Res.string.detail_user_followers)),
-            ProfileStat(user.following, stringResource(Res.string.detail_user_following)),
-            ProfileStat(user.publicRepos, stringResource(Res.string.detail_user_repos)),
-        ),
+        stats =
+            listOf(
+                ProfileStat(user.followers, stringResource(Res.string.detail_user_followers)),
+                ProfileStat(user.following, stringResource(Res.string.detail_user_following)),
+                ProfileStat(user.publicRepos, stringResource(Res.string.detail_user_repos)),
+            ),
     )
 }
 
@@ -177,7 +182,10 @@ private fun Joined(user: UserDetails) {
 }
 
 @Composable
-private fun Actions(htmlUrl: String, onOpenUrl: (String) -> Unit) {
+private fun Actions(
+    htmlUrl: String,
+    onOpenUrl: (String) -> Unit,
+) {
     BrandedFilledButton(
         onClick = { onOpenUrl(htmlUrl) },
         text = Res.string.detail_open_on_github,

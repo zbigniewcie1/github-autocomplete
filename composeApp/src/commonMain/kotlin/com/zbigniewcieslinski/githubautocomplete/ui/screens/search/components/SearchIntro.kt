@@ -40,30 +40,32 @@ fun SearchIntro(
     AnimatedVisibility(
         visible = !isSearchActive,
         exit = fadeOut(),
-        enter = fadeIn()
+        enter = fadeIn(),
     ) {
         LazyColumn(
             horizontalAlignment = Alignment.CenterHorizontally,
             contentPadding = PaddingValues(vertical = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(
-                space = 24.dp,
-                alignment = Alignment.Top
-            ),
-            modifier = modifier
-                .padding(16.dp)
-                .fillMaxSize()
+            verticalArrangement =
+                Arrangement.spacedBy(
+                    space = 24.dp,
+                    alignment = Alignment.Top,
+                ),
+            modifier =
+                modifier
+                    .padding(16.dp)
+                    .fillMaxSize(),
         ) {
-
             item {
                 Tagline()
             }
 
             item {
                 SearchBarPlaceholder(
-                    modifier = Modifier
-                        .widthIn(max = 480.dp)
-                        .fillMaxWidth(),
-                    onClick = onSearchActive
+                    modifier =
+                        Modifier
+                            .widthIn(max = 480.dp)
+                            .fillMaxWidth(),
+                    onClick = onSearchActive,
                 )
             }
 
@@ -71,7 +73,7 @@ fun SearchIntro(
                 Image(
                     painter = painterResource(Res.drawable.pointer),
                     contentDescription = null,
-                    modifier = Modifier.size(140.dp)
+                    modifier = Modifier.size(140.dp),
                 )
             }
         }
@@ -81,9 +83,10 @@ fun SearchIntro(
 @Composable
 private fun Tagline() {
     Column(
-        modifier = Modifier
-            .widthIn(max = 480.dp)
-            .fillMaxWidth()
+        modifier =
+            Modifier
+                .widthIn(max = 480.dp)
+                .fillMaxWidth(),
     ) {
         Text(
             text = stringResource(Res.string.hint_subtitle),
@@ -98,7 +101,7 @@ private fun Tagline() {
             text = stringResource(Res.string.hint_headline_first),
             color = MaterialTheme.colorScheme.onBackground,
             style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Black
+            fontWeight = FontWeight.Black,
         )
         Text(
             text = stringResource(Res.string.hint_headline_second),

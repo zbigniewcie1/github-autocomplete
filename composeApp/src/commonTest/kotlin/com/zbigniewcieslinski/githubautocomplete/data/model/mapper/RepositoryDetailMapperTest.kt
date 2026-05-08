@@ -9,11 +9,11 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class RepositoryDetailMapperTest {
-
-    private fun ownerDto() = RepositoryOwnerDto(
-        login = "torvalds",
-        avatarUrl = "https://avatars.githubusercontent.com/u/1",
-    )
+    private fun ownerDto() =
+        RepositoryOwnerDto(
+            login = "torvalds",
+            avatarUrl = "https://avatars.githubusercontent.com/u/1",
+        )
 
     private fun dto(
         homepage: String? = null,
@@ -46,11 +46,12 @@ class RepositoryDetailMapperTest {
 
     @Test
     fun maps_all_fields_with_full_payload() {
-        val result = dto(
-            homepage = "https://kernel.org",
-            license = LicenseDto(spdxId = "GPL-2.0", name = "GPL v2"),
-            parent = ParentRepositoryDto(fullName = "linux/upstream"),
-        ).toDomain()
+        val result =
+            dto(
+                homepage = "https://kernel.org",
+                license = LicenseDto(spdxId = "GPL-2.0", name = "GPL v2"),
+                parent = ParentRepositoryDto(fullName = "linux/upstream"),
+            ).toDomain()
 
         assertEquals(100L, result.id)
         assertEquals("linux", result.name)

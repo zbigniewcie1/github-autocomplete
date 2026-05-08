@@ -24,12 +24,13 @@ class SearchStateTest {
 
     @Test
     fun shouldShowResults_when_results_present_and_no_loading_or_error() {
-        val state = SearchState(
-            query = "abc",
-            isSearching = false,
-            results = listOf(userFixture()),
-            error = null,
-        )
+        val state =
+            SearchState(
+                query = "abc",
+                isSearching = false,
+                results = listOf(userFixture()),
+                error = null,
+            )
         assertTrue(state.shouldShowResults)
         assertFalse(state.shouldShowNoResultsMessage)
     }

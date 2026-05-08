@@ -8,12 +8,12 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
-import com.zbigniewcieslinski.githubautocomplete.ui.screens.search.SearchScreen
-import com.zbigniewcieslinski.githubautocomplete.ui.screens.repositoryDetail.RepositoryDetailScreen
-import com.zbigniewcieslinski.githubautocomplete.ui.screens.userDetail.UserDetailScreen
-import com.zbigniewcieslinski.githubautocomplete.navigation.Route.UserDetail
-import com.zbigniewcieslinski.githubautocomplete.navigation.Route.Search
 import com.zbigniewcieslinski.githubautocomplete.navigation.Route.RepositoryDetail
+import com.zbigniewcieslinski.githubautocomplete.navigation.Route.Search
+import com.zbigniewcieslinski.githubautocomplete.navigation.Route.UserDetail
+import com.zbigniewcieslinski.githubautocomplete.ui.screens.repositoryDetail.RepositoryDetailScreen
+import com.zbigniewcieslinski.githubautocomplete.ui.screens.search.SearchScreen
+import com.zbigniewcieslinski.githubautocomplete.ui.screens.userDetail.UserDetailScreen
 
 @Composable
 fun AppNavHost(navController: NavHostController) {
@@ -34,7 +34,7 @@ fun AppNavHost(navController: NavHostController) {
 
             UserDetailScreen(
                 username = route.username,
-                onBack = navController::popBackStack
+                onBack = navController::popBackStack,
             )
         }
 
@@ -44,7 +44,7 @@ fun AppNavHost(navController: NavHostController) {
             RepositoryDetailScreen(
                 owner = route.owner,
                 name = route.name,
-                onBack = navController::popBackStack
+                onBack = navController::popBackStack,
             )
         }
     }

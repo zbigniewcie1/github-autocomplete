@@ -1,7 +1,7 @@
 package com.zbigniewcieslinski.githubautocomplete.ui.screens.repositoryDetail
 
-import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchError
 import com.zbigniewcieslinski.githubautocomplete.domain.model.RepositoryDetails
+import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchError
 
 data class RepositoryDetailState(
     val owner: String = "",

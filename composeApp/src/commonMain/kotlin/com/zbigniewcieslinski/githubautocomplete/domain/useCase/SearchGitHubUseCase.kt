@@ -12,10 +12,10 @@ class SearchGitHubUseCase(
     }
 
     suspend operator fun invoke(query: String): Result<List<SearchResult>> {
-
         if (query.length < MIN_QUERY_LENGTH) return Result.success(emptyList())
 
-        return repository.search(query)
+        return repository
+            .search(query)
             .map { results ->
                 results
                     .sortedBy { it.sortKey }

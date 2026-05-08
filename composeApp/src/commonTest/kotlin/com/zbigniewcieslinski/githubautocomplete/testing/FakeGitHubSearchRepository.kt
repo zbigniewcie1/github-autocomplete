@@ -9,7 +9,6 @@ import kotlinx.coroutines.delay
 class FakeGitHubSearchRepository(
     var nextResult: Result<List<SearchResult>> = Result.success(emptyList()),
 ) : GitHubSearchRepository {
-
     var lastQuery: String? = null
         private set
     var callCount: Int = 0
@@ -30,6 +29,8 @@ class FakeGitHubSearchRepository(
 
     override suspend fun getUserDetails(login: String): Result<UserDetails> = nextUserDetails
 
-    override suspend fun getRepositoryDetails(owner: String, name: String): Result<RepositoryDetails> =
-        nextRepositoryDetails
+    override suspend fun getRepositoryDetails(
+        owner: String,
+        name: String,
+    ): Result<RepositoryDetails> = nextRepositoryDetails
 }

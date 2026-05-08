@@ -3,7 +3,6 @@ package com.zbigniewcieslinski.githubautocomplete.ui.screens.search
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.BottomSheetScaffoldState
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -24,41 +23,45 @@ import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchResult
 import com.zbigniewcieslinski.githubautocomplete.designSystem.component.ErrorState
 import com.zbigniewcieslinski.githubautocomplete.designSystem.component.LoadingState
 import com.zbigniewcieslinski.githubautocomplete.designSystem.util.EffectListener
+import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchResult
 import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchResult.Repository
 import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchResult.User
 import com.zbigniewcieslinski.githubautocomplete.navigation.Route
 import com.zbigniewcieslinski.githubautocomplete.navigation.Route.RepositoryDetail
 import com.zbigniewcieslinski.githubautocomplete.navigation.Route.UserDetail
+import com.zbigniewcieslinski.githubautocomplete.ui.screens.search.SearchIntent.QueryChanged
+import com.zbigniewcieslinski.githubautocomplete.ui.screens.search.SearchIntent.QueryCleared
+import com.zbigniewcieslinski.githubautocomplete.ui.screens.search.SearchIntent.ResultClicked
+import com.zbigniewcieslinski.githubautocomplete.ui.screens.search.SearchIntent.RetryRequested
+import com.zbigniewcieslinski.githubautocomplete.ui.screens.search.SearchIntent.SearchClosed
+import com.zbigniewcieslinski.githubautocomplete.ui.screens.search.SearchIntent.SearchOpened
 import com.zbigniewcieslinski.githubautocomplete.ui.screens.search.components.ActiveSearchTopBar
 import com.zbigniewcieslinski.githubautocomplete.ui.screens.search.components.SearchIntro
 import com.zbigniewcieslinski.githubautocomplete.ui.screens.search.components.SearchResultList
-import com.zbigniewcieslinski.githubautocomplete.ui.screens.search.SearchIntent.*
 import com.zbigniewcieslinski.githubautocomplete.ui.screens.search.searchStates.EmptyState
 import com.zbigniewcieslinski.githubautocomplete.ui.screens.search.searchStates.InitialState
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun SearchScreen(
-    navController: NavController
-) {
+fun SearchScreen(navController: NavController) {
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background
+        containerColor = MaterialTheme.colorScheme.background,
     ) { padding ->
         SearchPanel(
             modifier = Modifier.padding(padding),
             onResultClick = { result ->
                 when (result) {
                     is User -> navigate(navController, UserDetail(username = result.login))
-                    is Repository -> navigate(
-                        navController,
-                        RepositoryDetail(owner = result.ownerLogin, name = result.name),
-                    )
+                    is Repository ->
+                        navigate(
+                            navController,
+                            RepositoryDetail(owner = result.ownerLogin, name = result.name),
+                        )
                 }
-            }
+            },
         )
     }
 }
@@ -73,10 +76,11 @@ fun SearchPanel(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val keyboardController = LocalSoftwareKeyboardController.current
 
-    val sheetState = rememberStandardBottomSheetState(
-        initialValue = SheetValue.Hidden,
-        skipHiddenState = false,
-    )
+    val sheetState =
+        rememberStandardBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            skipHiddenState = false,
+        )
     val scaffoldState = rememberBottomSheetScaffoldState(bottomSheetState = sheetState)
 
     SheetExpansionHandler(state.isSearchOpen, scaffoldState, keyboardController)
@@ -146,10 +150,11 @@ private fun SearchSheetContent(
             state.shouldShowError -> ErrorState(error = state.error!!, onRetry = onRetry)
             state.shouldShowNoResultsMessage -> EmptyState(query = state.query)
             state.shouldShowTypingHint -> InitialState()
-            state.shouldShowResults -> SearchResultList(
-                results = state.results,
-                onItemClick = onItemClick
-            )
+            state.shouldShowResults ->
+                SearchResultList(
+                    results = state.results,
+                    onItemClick = onItemClick,
+                )
         }
     }
 }
@@ -159,7 +164,7 @@ private fun SearchSheetContent(
 private fun SheetExpansionHandler(
     isSearchActive: Boolean,
     scaffoldState: BottomSheetScaffoldState,
-    keyboardController: SoftwareKeyboardController?
+    keyboardController: SoftwareKeyboardController?,
 ) {
     LaunchedEffect(isSearchActive) {
         if (isSearchActive) {
@@ -173,7 +178,7 @@ private fun SheetExpansionHandler(
 
 private fun navigate(
     navController: NavController,
-    route: Route
+    route: Route,
 ) {
     navController.navigate(route)
 }

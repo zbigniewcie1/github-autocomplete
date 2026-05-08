@@ -5,15 +5,15 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class UserMapperTest {
-
     @Test
     fun maps_all_fields_to_search_result_user() {
-        val dto = UserDto(
-            id = 42L,
-            login = "torvalds",
-            avatarUrl = "https://avatars.githubusercontent.com/u/42",
-            htmlUrl = "https://github.com/torvalds",
-        )
+        val dto =
+            UserDto(
+                id = 42L,
+                login = "torvalds",
+                avatarUrl = "https://avatars.githubusercontent.com/u/42",
+                htmlUrl = "https://github.com/torvalds",
+            )
 
         val result = dto.toDomain()
 

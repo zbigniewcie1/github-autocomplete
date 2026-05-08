@@ -7,7 +7,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
-data class ProfileStat(val value: Int, val label: String)
+data class ProfileStat(
+    val value: Int,
+    val label: String,
+)
 
 @Composable
 fun ProfileStats(

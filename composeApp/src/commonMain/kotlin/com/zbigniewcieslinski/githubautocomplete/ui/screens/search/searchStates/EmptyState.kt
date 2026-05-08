@@ -14,11 +14,11 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun EmptyState(
     query: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Box(
         modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.Center,
     ) {
         Text(
             text = stringResource(Res.string.search_no_results, query),

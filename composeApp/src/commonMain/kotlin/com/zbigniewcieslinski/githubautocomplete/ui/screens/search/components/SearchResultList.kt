@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -17,7 +16,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.CallMade
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -25,10 +23,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.max
 import coil3.compose.AsyncImage
 import com.zbigniewcieslinski.githubautocomplete.designSystem.component.ProfileBadge
 import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchResult
@@ -45,7 +41,7 @@ fun SearchResultList(
 ) {
     LazyColumn(
         contentPadding = PaddingValues(vertical = 16.dp),
-        modifier = modifier.fillMaxSize()
+        modifier = modifier.fillMaxSize(),
     ) {
         items(
             items = results,
@@ -54,11 +50,11 @@ fun SearchResultList(
                     is SearchResult.User -> "u-${item.id}"
                     is SearchResult.Repository -> "r-${item.id}"
                 }
-            }
+            },
         ) { result ->
             SearchResultItem(
                 result = result,
-                onClick = onItemClick
+                onClick = onItemClick,
             )
         }
     }
@@ -70,26 +66,30 @@ fun SearchResultItem(
     onClick: (SearchResult) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val avatarUrl = when (result) {
-        is SearchResult.User -> result.avatarUrl
-        is SearchResult.Repository -> result.ownerAvatarUrl
-    }
-    val typeText = when (result) {
-        is SearchResult.User -> stringResource(Res.string.result_type_user)
-        is SearchResult.Repository -> stringResource(Res.string.result_type_repository)
-    }
-    val typeColor = when (result) {
-        is SearchResult.User -> MaterialTheme.colorScheme.primary
-        is SearchResult.Repository -> MaterialTheme.colorScheme.secondary
-    }
+    val avatarUrl =
+        when (result) {
+            is SearchResult.User -> result.avatarUrl
+            is SearchResult.Repository -> result.ownerAvatarUrl
+        }
+    val typeText =
+        when (result) {
+            is SearchResult.User -> stringResource(Res.string.result_type_user)
+            is SearchResult.Repository -> stringResource(Res.string.result_type_repository)
+        }
+    val typeColor =
+        when (result) {
+            is SearchResult.User -> MaterialTheme.colorScheme.primary
+            is SearchResult.Repository -> MaterialTheme.colorScheme.secondary
+        }
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable { onClick(result) }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .clickable { onClick(result) }
+                .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
         AsyncImage(
             model = avatarUrl,
@@ -120,7 +120,7 @@ fun SearchResultItem(
 private fun ResultType(
     typeText: String,
     typeColor: Color,
-    result: SearchResult
+    result: SearchResult,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -138,4 +138,3 @@ private fun ResultType(
         }
     }
 }
-

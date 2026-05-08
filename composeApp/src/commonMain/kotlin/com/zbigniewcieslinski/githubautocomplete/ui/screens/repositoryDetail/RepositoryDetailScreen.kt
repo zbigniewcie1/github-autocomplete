@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -26,6 +25,20 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zbigniewcieslinski.githubautocomplete.designSystem.component.BrandedFilledButton
 import com.zbigniewcieslinski.githubautocomplete.designSystem.component.BrandedOutlinedButton
+import com.zbigniewcieslinski.githubautocomplete.designSystem.component.ErrorState
+import com.zbigniewcieslinski.githubautocomplete.designSystem.component.LoadingState
+import com.zbigniewcieslinski.githubautocomplete.designSystem.component.ProfileBadge
+import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.MetaRow
+import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.ProfileAvatar
+import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.ProfileDescription
+import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.ProfileScaffold
+import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.ProfileStat
+import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.ProfileStats
+import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.ProfileTags
+import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.TopicChip
+import com.zbigniewcieslinski.githubautocomplete.designSystem.util.EffectListener
+import com.zbigniewcieslinski.githubautocomplete.designSystem.util.relativeTime
+import com.zbigniewcieslinski.githubautocomplete.designSystem.util.yearOf
 import com.zbigniewcieslinski.githubautocomplete.domain.model.RepositoryDetails
 import com.zbigniewcieslinski.githubautocomplete.resources.Res
 import com.zbigniewcieslinski.githubautocomplete.resources.detail_open_homepage
@@ -39,22 +52,9 @@ import com.zbigniewcieslinski.githubautocomplete.resources.detail_repo_stars
 import com.zbigniewcieslinski.githubautocomplete.resources.detail_repo_topics
 import com.zbigniewcieslinski.githubautocomplete.resources.detail_repo_watchers
 import com.zbigniewcieslinski.githubautocomplete.resources.result_type_repository
-import com.zbigniewcieslinski.githubautocomplete.ui.screens.repositoryDetail.RepositoryDetailIntent.*
 import com.zbigniewcieslinski.githubautocomplete.ui.screens.repositoryDetail.RepositoryDetailEffect.OpenUrl
-import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.ProfileAvatar
-import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.ProfileDescription
-import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.ProfileScaffold
-import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.ProfileStat
-import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.ProfileStats
-import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.ProfileTags
-import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.MetaRow
-import com.zbigniewcieslinski.githubautocomplete.designSystem.component.detail.TopicChip
-import com.zbigniewcieslinski.githubautocomplete.designSystem.component.ErrorState
-import com.zbigniewcieslinski.githubautocomplete.designSystem.component.LoadingState
-import com.zbigniewcieslinski.githubautocomplete.designSystem.component.ProfileBadge
-import com.zbigniewcieslinski.githubautocomplete.designSystem.util.EffectListener
-import com.zbigniewcieslinski.githubautocomplete.designSystem.util.relativeTime
-import com.zbigniewcieslinski.githubautocomplete.designSystem.util.yearOf
+import com.zbigniewcieslinski.githubautocomplete.ui.screens.repositoryDetail.RepositoryDetailIntent.OpenUrlClicked
+import com.zbigniewcieslinski.githubautocomplete.ui.screens.repositoryDetail.RepositoryDetailIntent.RetryRequested
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -77,32 +77,38 @@ fun RepositoryDetailScreen(
     }
 
     ProfileScaffold(
-        onBack = onBack
+        onBack = onBack,
     ) { padding ->
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(padding),
         ) {
             when {
                 state.showLoading -> LoadingState()
-                state.showError -> ErrorState(
-                    error = state.error!!,
-                    onRetry = { viewModel.onIntent(RetryRequested) },
-                )
+                state.showError ->
+                    ErrorState(
+                        error = state.error!!,
+                        onRetry = { viewModel.onIntent(RetryRequested) },
+                    )
 
-                state.showContent -> RepositoryContent(
-                    repo = state.data!!,
-                    onOpenUrl = { viewModel.onIntent(OpenUrlClicked(it)) },
-                )
+                state.showContent ->
+                    RepositoryContent(
+                        repo = state.data!!,
+                        onOpenUrl = { viewModel.onIntent(OpenUrlClicked(it)) },
+                    )
             }
         }
     }
 }
 
 @Composable
-private fun RepositoryContent(repo: RepositoryDetails, onOpenUrl: (String) -> Unit) {
+private fun RepositoryContent(
+    repo: RepositoryDetails,
+    onOpenUrl: (String) -> Unit,
+) {
     LazyColumn(
         verticalArrangement = Arrangement.spacedBy(24.dp),
         contentPadding = PaddingValues(24.dp),
@@ -150,7 +156,7 @@ private fun RepositoryContent(repo: RepositoryDetails, onOpenUrl: (String) -> Un
             Actions(
                 homepage = repo.homepage,
                 htmlUrl = repo.htmlUrl,
-                onOpenUrl = onOpenUrl
+                onOpenUrl = onOpenUrl,
             )
         }
     }
@@ -160,7 +166,7 @@ private fun RepositoryContent(repo: RepositoryDetails, onOpenUrl: (String) -> Un
 private fun Actions(
     homepage: String?,
     htmlUrl: String,
-    onOpenUrl: (String) -> Unit
+    onOpenUrl: (String) -> Unit,
 ) {
     Column {
         homepage?.let { homepage ->
@@ -186,20 +192,21 @@ private fun Tags(repo: RepositoryDetails) {
             MetaRow(
                 icon = Icons.Default.Code,
                 label = "language",
-                value = language
+                value = language,
             )
         }
         repo.licenseSpdxId?.takeIf { it.isNotBlank() && it != "NOASSERTION" }?.let { license ->
             MetaRow(
                 icon = Icons.Default.Gavel,
-                label = "license", value = license
+                label = "license",
+                value = license,
             )
         }
         repo.defaultBranch?.let { branch ->
             MetaRow(
                 icon = Icons.Default.AccountTree,
                 label = "default branch",
-                value = branch
+                value = branch,
             )
         }
     }
@@ -240,17 +247,21 @@ private fun Timestamps(repo: RepositoryDetails) {
 @Composable
 private fun Stats(repo: RepositoryDetails) {
     ProfileStats(
-        stats = listOf(
-            ProfileStat(repo.stargazersCount, stringResource(Res.string.detail_repo_stars)),
-            ProfileStat(repo.forksCount, stringResource(Res.string.detail_repo_forks)),
-            ProfileStat(repo.subscribersCount, stringResource(Res.string.detail_repo_watchers)),
-            ProfileStat(repo.openIssuesCount, stringResource(Res.string.detail_repo_issues)),
-        ),
+        stats =
+            listOf(
+                ProfileStat(repo.stargazersCount, stringResource(Res.string.detail_repo_stars)),
+                ProfileStat(repo.forksCount, stringResource(Res.string.detail_repo_forks)),
+                ProfileStat(repo.subscribersCount, stringResource(Res.string.detail_repo_watchers)),
+                ProfileStat(repo.openIssuesCount, stringResource(Res.string.detail_repo_issues)),
+            ),
     )
 }
 
 @Composable
-private fun FlowRow(items: List<String>, content: @Composable (String) -> Unit) {
+private fun FlowRow(
+    items: List<String>,
+    content: @Composable (String) -> Unit,
+) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),

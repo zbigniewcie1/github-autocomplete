@@ -6,7 +6,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class UserDetailMapperTest {
-
     private fun dto(
         blog: String? = null,
         hireable: Boolean? = null,

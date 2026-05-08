@@ -4,7 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchError
 import com.zbigniewcieslinski.githubautocomplete.domain.useCase.GetUserDetailsUseCase
-import com.zbigniewcieslinski.githubautocomplete.ui.screens.userDetail.UserDetailIntent.*
+import com.zbigniewcieslinski.githubautocomplete.ui.screens.userDetail.UserDetailIntent.OpenUrlClicked
+import com.zbigniewcieslinski.githubautocomplete.ui.screens.userDetail.UserDetailIntent.RetryRequested
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,7 +18,6 @@ import kotlinx.coroutines.launch
 class UserDetailViewModel(
     private val getUserDetails: GetUserDetailsUseCase,
 ) : ViewModel() {
-
     private val _state = MutableStateFlow(UserDetailState())
     val state: StateFlow<UserDetailState> = _state.asStateFlow()
 
@@ -58,10 +58,10 @@ class UserDetailViewModel(
             getUserDetails(username)
                 .onSuccess { details ->
                     updateState { copy(data = details, isLoading = false, error = null) }
-                }
-                .onFailure { throwable ->
-                    val mapped = throwable as? SearchError
-                        ?: SearchError.Unknown(throwable.message)
+                }.onFailure { throwable ->
+                    val mapped =
+                        throwable as? SearchError
+                            ?: SearchError.Unknown(throwable.message)
                     updateState { copy(isLoading = false, error = mapped) }
                 }
         }

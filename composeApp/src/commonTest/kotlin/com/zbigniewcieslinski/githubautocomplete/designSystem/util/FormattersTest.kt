@@ -13,7 +13,6 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.ExperimentalTime
 
 class FormattersTest {
-
     @Test
     fun formatCompact_below_one_thousand_returns_plain_number() {
         assertEquals("0", 0.formatCompact())

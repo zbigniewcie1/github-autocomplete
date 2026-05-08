@@ -9,5 +9,8 @@ interface GitHubSearchRepository {
 
     suspend fun getUserDetails(login: String): Result<UserDetails>
 
-    suspend fun getRepositoryDetails(owner: String, name: String): Result<RepositoryDetails>
+    suspend fun getRepositoryDetails(
+        owner: String,
+        name: String,
+    ): Result<RepositoryDetails>
 }
