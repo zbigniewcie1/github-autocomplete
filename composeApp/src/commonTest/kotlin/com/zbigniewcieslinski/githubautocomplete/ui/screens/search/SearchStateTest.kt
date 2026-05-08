@@ -36,7 +36,7 @@ class SearchStateTest {
 
     @Test
     fun shouldShowError_when_error_present_and_not_loading() {
-        val state = SearchState(query = "abc", error = SearchError.Network)
+        val state = SearchState(query = "abc", error = SearchError.Network())
         assertTrue(state.shouldShowError)
         assertFalse(state.shouldShowResults)
     }
@@ -44,7 +44,7 @@ class SearchStateTest {
     @Test
     fun shouldShowError_false_when_loading_even_with_error() {
         val state =
-            SearchState(query = "abc", isSearching = true, error = SearchError.Network)
+            SearchState(query = "abc", isSearching = true, error = SearchError.Network())
         assertFalse(state.shouldShowError)
     }
 }

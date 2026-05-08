@@ -24,8 +24,10 @@ class GitHubSearchRepositoryImpl(
     override suspend fun search(query: String): Result<List<SearchResult>> =
         runRequest {
             coroutineScope {
+
                 val users = async { apiClient.searchUsers(query) }
                 val repos = async { apiClient.searchRepositories(query) }
+
                 users.await().items.map { it.toDomain() } +
                         repos.await().items.map { it.toDomain() }
             }
@@ -49,13 +51,25 @@ class GitHubSearchRepositoryImpl(
             Result.failure(throwable.toSearchError())
         }
 
-    private fun Throwable.toSearchError(): SearchError = when (this) {
-        is ResponseException if response.status == HttpStatusCode.Forbidden -> SearchError.RateLimit
-        is HttpRequestTimeoutException,
-        is SocketTimeoutException,
-        is ConnectTimeoutException,
-        is IOException -> SearchError.Network
-
+    private fun Throwable.toSearchError(): SearchError = when {
+        this is ResponseException && response.status == HttpStatusCode.Forbidden -> SearchError.RateLimit()
+        anyInChain { it.isNetworkError() } -> SearchError.Network()
         else -> SearchError.Unknown(message)
+    }
+
+    private fun Throwable.isNetworkError(): Boolean =
+        this is HttpRequestTimeoutException ||
+                this is SocketTimeoutException ||
+                this is ConnectTimeoutException ||
+                this is IOException ||
+                this::class.simpleName == "UnresolvedAddressException"
+
+    private inline fun Throwable.anyInChain(predicate: (Throwable) -> Boolean): Boolean {
+        var current: Throwable? = this
+        while (current != null) {
+            if (predicate(current)) return true
+            current = current.cause
+        }
+        return false
     }
 }

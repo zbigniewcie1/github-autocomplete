@@ -97,17 +97,17 @@ class SearchViewModelTest {
 
     @Test
     fun failed_search_sets_error_state() = runTest(dispatcher) {
-        fake.nextResult = Result.failure(SearchError.Network)
+        fake.nextResult = Result.failure(SearchError.Network())
         viewModel.onIntent(SearchIntent.QueryChanged("abc"))
         advanceUntilIdle()
         val final = viewModel.state.value
-        assertEquals(SearchError.Network, final.error)
+        assertTrue(final.error is SearchError.Network)
         assertEquals(false, final.isSearching)
     }
 
     @Test
     fun RetryRequested_re_runs_search_with_current_query() = runTest(dispatcher) {
-        fake.nextResult = Result.failure(SearchError.Network)
+        fake.nextResult = Result.failure(SearchError.Network())
         viewModel.onIntent(SearchIntent.QueryChanged("abc"))
         advanceUntilIdle()
         assertEquals(1, fake.callCount)

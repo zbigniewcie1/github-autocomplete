@@ -1,7 +1,7 @@
 package com.zbigniewcieslinski.githubautocomplete.domain.model
 
 sealed class SearchError(message: String? = null) : Throwable(message) {
-    data object Network : SearchError("Network unavailable")
-    data object RateLimit : SearchError("Rate limit exceeded")
+    class Network : SearchError("Network unavailable")
+    class RateLimit : SearchError("Rate limit exceeded")
     data class Unknown(val reason: String?) : SearchError(reason)
 }

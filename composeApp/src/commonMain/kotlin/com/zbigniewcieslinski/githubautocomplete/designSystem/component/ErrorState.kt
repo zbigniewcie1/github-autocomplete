@@ -13,6 +13,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchError
+import com.zbigniewcieslinski.githubautocomplete.resources.Res
+import com.zbigniewcieslinski.githubautocomplete.resources.action_retry
+import com.zbigniewcieslinski.githubautocomplete.resources.error_network
+import com.zbigniewcieslinski.githubautocomplete.resources.error_rate_limit
+import com.zbigniewcieslinski.githubautocomplete.resources.error_unknown
+import org.jetbrains.compose.resources.stringResource
+import com.zbigniewcieslinski.githubautocomplete.domain.model.SearchError.*
 
 @Composable
 fun ErrorState(
@@ -21,11 +28,14 @@ fun ErrorState(
     modifier: Modifier = Modifier,
 ) {
     val message = when (error) {
-        SearchError.Network -> "Network unavailable. Check your connection."
-        SearchError.RateLimit -> "Rate limit reached. Try again shortly."
-        is SearchError.Unknown -> "Something went wrong."
+        is Network -> stringResource(Res.string.error_network)
+        is RateLimit -> stringResource(Res.string.error_rate_limit)
+        is Unknown -> stringResource(Res.string.error_unknown)
     }
-    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier.fillMaxSize()
+    ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -36,7 +46,10 @@ fun ErrorState(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
             )
-            Button(onClick = onRetry) { Text("Retry") }
+            BrandedButton(
+                text = Res.string.action_retry,
+                onClick = onRetry
+            )
         }
     }
 }

@@ -46,7 +46,7 @@ class GitHubSearchRepositoryImplTest {
         val repo = GitHubSearchRepositoryImpl(api)
         val result = repo.search("kotlin")
         assertTrue(result.isFailure)
-        assertEquals(SearchError.RateLimit, result.exceptionOrNull())
+        assertTrue(result.exceptionOrNull() is SearchError.RateLimit)
     }
 
     @Test

@@ -14,6 +14,9 @@
     <string name="action_clear">Clear</string>
     <string name="action_search">Search</string>
     <string name="action_retry">Retry</string>
+    <string name="error_network">Network unavailable. Check your connection.</string>
+    <string name="error_rate_limit">Rate limit reached. Try again shortly.</string>
+    <string name="error_unknown">Something went wrong.</string>
     <string name="detail_open_on_github">Open on GitHub</string>
     <string name="detail_open_homepage">Open homepage</string>
     <string name="detail_user_followers">followers</string>
